@@ -1,9 +1,9 @@
 {
   "files": {
     "amd64.iso": {
-      "hash": "ddcafad3266677c3179be759d203ea00b962c63fa7b9283fb54995e3b016f2e2",
-      "url": "https://os.b1ack.net/iso/B1ackOS-2026.11.08-amd64.iso",
-      "size": "~2.2 GB"
+      "hash": "e469cad2ee05938adc7cf3a4ab40794aa9f4f31848946b2d0ef8619d0a2a140f",
+      "url": "https://os.b1ack.net/iso/B1ackOS-2026.12.14-amd64.iso",
+      "size": "~2.3 GB"
     },
     "i386.iso": {
       "hash": "0b654c3eee42d0c03a6548747b20843275e059847bf4ad497699d44e42e773b7",
