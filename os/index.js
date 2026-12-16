@@ -124,7 +124,8 @@ function initApp() {
                 e.stopPropagation();
                 const lang = item.dataset.lang;
                 localStorage.setItem('b1ack-lang', lang);
-                window.location.href = '/' + lang + window.location.hash;
+                const href = document.querySelector(`.nav-lang-btn[href^="/${lang}"]`)?.getAttribute('href');
+                window.location.href = (href || '/' + lang) + window.location.hash;
             });
         });
     }
@@ -133,7 +134,7 @@ function initApp() {
         btn.addEventListener('click', () => {
             const href = btn.getAttribute('href');
             const parts = href.split('/');
-            const lang = parts[parts.length - 1] || 'en';
+            const lang = parts[1] || 'en';
             localStorage.setItem('b1ack-lang', lang);
         });
     });
@@ -145,8 +146,10 @@ function initApp() {
         }
     }
 
-    loadGitHubIssues();
-    loadHashes();
+    if (document.getElementById('downloadSection')) {
+        loadGitHubIssues();
+        loadHashes();
+    }
 
     if (backToTopBtn) {
         window.addEventListener('scroll', function () {
@@ -221,7 +224,7 @@ function initApp() {
             captchaRetry.hidden = false;
         };
         try {
-            const response = await fetch('./site-key.json', { signal: AbortSignal.timeout(10000) });
+            const response = await fetch('../site-key.json', { signal: AbortSignal.timeout(10000) });
             if (!response.ok) throw new Error('site-key.json: ' + response.status);
             const { siteKey } = await response.json();
             if (!siteKey?.trim()) throw new Error('Missing Turnstile site key');

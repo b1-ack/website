@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme:dark)">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)">
+    <title>B1ackOS - Packages</title>
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/svg+xml" href="https://b1ack.net/favicon.svg">
+    <link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages">
+    <link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages">
+    <link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages">
+    <link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages">
+    <link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages">
+    <link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages">
+    <script>
+        (function() {
+            const savedLang = localStorage.getItem('b1ack-lang');
+            const userLang = (navigator.language || navigator.userLanguage).toLowerCase().split('-')[0];
+            let targetPath = '/en';
+            const langMap = { 'en': '/en', 'de': '/de', 'fr': '/fr', 'ka': '/ge', 'ge': '/ge', 'ru': '/ru' };
+            if (savedLang && langMap[savedLang]) targetPath = langMap[savedLang];
+            else if (langMap[userLang]) targetPath = langMap[userLang];
+            window.location.replace(targetPath + '/packages' + location.search + location.hash);
+        })();
+    </script>
+</head>
+</html>

@@ -437,6 +437,89 @@ async function handleIssue(request, headers) {
   }
 }
 
+// packages.debian.org only supports searches by package name, not maintainer.
+async function searchSidNames(query, arch) {
+  const params = new URLSearchParams({ keywords: query, searchon: 'names', suite: 'sid', section: 'all' });
+  if (arch) params.set('arch', arch);
+  const response = await fetch('https://packages.debian.org/search?' + params, {
+    headers: { 'Accept-Language': 'en' },
+  });
+  if (!response.ok) throw new Error('Debian search unavailable');
+  const html = await response.text();
+  const rows = [];
+  for (const block of html.split('<li class="sid">').slice(1)) {
+    const item = block.split('</li>')[0];
+    const name = item.match(/href="\/sid\/([a-z0-9.+-]+)"/)?.[1];
+    if (!name) continue;
+    const component = item.match(/>(non-free-firmware|non-free|contrib)</)?.[1] || 'main';
+    const description = item.match(/\):\s*([^<\n]+)/)?.[1]?.trim();
+    for (const match of item.matchAll(/<br>\s*([^\s<]+): ([a-z0-9 -]+)/g)) {
+      rows.push({ name, component, description, version: match[1], arch: match[2].trim() });
+    }
+  }
+  // Use the paginated archive index when the website truncates broad searches.
+  if (html.includes('too generic')) return searchSidIndex(query, arch, 0, false);
+  if (!rows.length && !html.includes('psearchnoresult')) throw new Error('Unexpected Debian response');
+  return { rows };
+}
+
+async function searchSidIndex(query, arch, offset, byMaintainer) {
+  const response = await fetch('https://deb.debian.org/debian/indices/Maintainers.gz', {
+    cf: { cacheEverything: true, cacheTtl: 3600 },
+  });
+  if (!response.ok) throw new Error('Maintainers unavailable');
+  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+  const index = await new Response(stream).text();
+  const names = new Map();
+  let skipped = 0;
+  let next = null;
+  for (const match of index.matchAll(/^([a-z0-9.+-]+)[ \t]+(.+)$/gm)) {
+    const value = byMaintainer ? match[2].toLowerCase() : match[1];
+    if (!value.includes(query)) continue;
+    if (skipped++ < offset) continue;
+    if (names.size >= 40) {
+      next = offset + names.size;
+      break;
+    }
+    names.set(match[1], match[2]);
+  }
+  const rows = [];
+  // The archive-wide Maintainers file also includes packages outside unstable.
+  if (names.size) {
+    const params = new URLSearchParams({ package: [...names.keys()].join(' '), s: 'unstable', f: 'json' });
+    const versions = await fetch('https://api.ftp-master.debian.org/madison?' + params);
+    if (!versions.ok) throw new Error('Debian versions unavailable');
+    const [packages] = await versions.json();
+    for (const [name, maintainer] of names) {
+      for (const [version, info] of Object.entries(packages?.[name]?.unstable || {})) {
+        const arches = info.architectures.filter(a => a !== 'source');
+        if (!arches.length || (arch && !arches.includes('all') && !arches.includes(arch))) continue;
+        rows.push({ name, maintainer, version, component: info.component, arch: arches.join(' ') });
+      }
+    }
+  }
+  return { rows, next };
+}
+
+async function handlePackages(url, headers) {
+  const query = url.searchParams.get('q')?.trim().toLowerCase();
+  const arch = url.searchParams.get('arch') || '';
+  const offset = Number(url.searchParams.get('offset') || 0);
+  if (!query || query.length > 100 || !['', 'amd64', 'arm64', 'i386'].includes(arch) || !Number.isSafeInteger(offset) || offset < 0) {
+    return jsonResponse({ error: 'Invalid query' }, 400, headers);
+  }
+  try {
+    const byMaintainer = url.searchParams.get('field') === 'maintainer';
+    // The HTML search sometimes returns an interactive page instead of results.
+    const result = byMaintainer || offset
+      ? await searchSidIndex(query, arch, offset, byMaintainer)
+      : await searchSidNames(query, arch).catch(() => searchSidIndex(query, arch, 0, false));
+    return jsonResponse(result, 200, headers);
+  } catch {
+    return jsonResponse({ error: 'Debian unavailable' }, 502, headers);
+  }
+}
+
 async function handleRequest(request, env) {
   const url = new URL(request.url);
   const origin = request.headers.get('Origin') || '';
@@ -448,6 +531,10 @@ async function handleRequest(request, env) {
   }
 
   const path = url.pathname;
+
+  if (path === '/packages' && method === 'GET') {
+    return handlePackages(url, headers);
+  }
 
   if (path === '/whois' || path.startsWith('/whois/')) {
     if (method !== 'GET') return jsonResponse({ error: 'Method not allowed' }, 405, headers);

@@ -72,4 +72,70 @@
     <priority>0.3</priority>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://os.b1ack.net/packages</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages"/>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://os.b1ack.net/en/packages</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages"/>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://os.b1ack.net/ru/packages</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages"/>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://os.b1ack.net/de/packages</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages"/>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://os.b1ack.net/fr/packages</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages"/>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
+    <loc>https://os.b1ack.net/ge/packages</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://os.b1ack.net/en/packages"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://os.b1ack.net/ru/packages"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://os.b1ack.net/de/packages"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://os.b1ack.net/fr/packages"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://os.b1ack.net/ge/packages"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://os.b1ack.net/packages"/>
+    <priority>0.9</priority>
+    <changefreq>weekly</changefreq>
+  </url>
 </urlset>
