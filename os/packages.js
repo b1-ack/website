@@ -8,7 +8,7 @@
     const labels = results.dataset;
     const lookup = form.closest('.lookup');
     let request;
-    const repositories = { local: 'B1ackOS', sid: 'Debian Sid', dmo: 'deb-multimedia Sid' };
+    const repositories = Object.fromEntries(Array.from(repo.options).filter(option => option.value).map(option => [option.value, option.text]));
 
     const architectures = ['amd64', 'arm64', 'i386'];
     for (const value of architectures) {
@@ -63,7 +63,7 @@
                 }
                 details.removeEventListener('toggle', onToggle);
             } catch {
-                if (!signal.aborted) content.textContent = labels.error + ' Debian Sid';
+                if (!signal.aborted) content.textContent = labels.error + ' ' + repositories.sid;
             } finally {
                 loading = false;
             }
@@ -108,7 +108,7 @@
             info.append(element('dt', label), content);
         }
         if (sid) {
-            const link = element('a', 'Debian Sid');
+            const link = element('a', repositories.sid);
             link.href = 'https://packages.debian.org/sid/' + encodeURIComponent(row.name);
             const value = element('dd', '');
             value.append(link);
