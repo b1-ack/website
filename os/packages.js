@@ -37,6 +37,7 @@
             version: block.match(/^Version: (.+)$/m)?.[1],
             arch: block.match(/^Architecture: (.+)$/m)?.[1],
             component: block.match(/^Component: (.+)$/m)?.[1],
+            directory: block.match(/^Directory: (.+)$/m)?.[1].trim(),
             filename: block.match(/^(?:Filename|Path): (.+)$/m)?.[1],
             description: block.match(/^Description: (.+)$/m)?.[1],
             maintainer: block.match(/^Maintainer: (.+)$/m)?.[1]
@@ -61,11 +62,19 @@
         const info = element('dl', '');
         for (const [label, value] of [
             [repo.getAttribute('aria-label'), sid ? 'Debian Sid' : 'B1ackOS'],
-            [labels.file, row.filename || labels.missing],
+            [labels.directory, row.directory],
+            [labels.file, row.filename || (row.directory ? null : labels.missing)],
             [field.options[1].text, row.maintainer],
             [labels.description, row.description]
         ]) {
-            if (value) info.append(element('dt', label), element('dd', value));
+            if (!value) continue;
+            const content = element('dd', value);
+            if (label === labels.directory) {
+                const link = element('a', value);
+                link.href = '../deb/' + value.replace(/\/+$/, '') + '/';
+                content.replaceChildren(link);
+            }
+            info.append(element('dt', label), content);
         }
         if (sid) {
             const link = element('a', 'Debian Sid');
