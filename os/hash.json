@@ -1,13 +1,13 @@
 {
   "files": {
     "amd64.iso": {
-      "hash": "e469cad2ee05938adc7cf3a4ab40794aa9f4f31848946b2d0ef8619d0a2a140f",
-      "url": "https://os.b1ack.net/iso/B1ackOS-2026.12.14-amd64.iso",
-      "size": "~2.3 GB"
+      "hash": "8ec9b07e018277faa349cad2860fbe44487c639bc3ec40a6c8cec1d269fb8478",
+      "url": "https://os.b1ack.net/iso/B1ackOS-2026.12.16-amd64.iso",
+      "size": "~2.2 GB"
     },
     "i386.iso": {
-      "hash": "0b654c3eee42d0c03a6548747b20843275e059847bf4ad497699d44e42e773b7",
-      "url": "https://github.com/b1-ack/operating-system/releases/download/Rolling/B1ackOS-2026.11.08-i386.iso",
+      "hash": "915e36397a6b943d8ca982f9510f213eeb9e9a2c3762e6b68944d7ba7453377b",
+      "url": "https://github.com/b1-ack/operating-system/releases/download/Rolling/B1ackOS-2026.12.16-i386.iso",
       "size": "~1.1 GB"
     },
     "arm64.iso": {
