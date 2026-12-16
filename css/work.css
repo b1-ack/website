@@ -1,3 +1,5 @@
+@import url("base.css");
+
 :root {
     --bg-color: #050505;
     --text-color: #ffffff;
@@ -37,23 +39,14 @@
     src: url('../font.otf') format('opentype');
     font-display: swap;
 }
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
 body {
     font-family: 'Manrope', sans-serif;
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     overflow-x: hidden;
     padding: 24px;
     transition: background-color 0.3s, color 0.3s;
+    line-height: normal;
 }
 .theme-btn-fixed {
     position: fixed;
