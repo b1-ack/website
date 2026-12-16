@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="85 77 386 386" fill="#444444">
-    <title>Speedtest</title>
-    <path d="M96 344 Q100 309 114 280 L119 283 Q102 311 96 344 Z
-             M119.5 269 Q131 247 149 229 L157 237.5 Q139 253 126 272 Z
-             M158 220 Q177 203 200 191 L205 209.5 Q185 217 167 230 Z
-             M212 185.5 Q234 177 256 174 L255.5 201.5 Q236 201 217 206 Z
-             M268.5 173 Q296 171 323 178 L301 211 Q285 205 268 202.5 Z
-             M341 183 Q360 190 377 201.5 L345 239 Q334 229 322.5 222 Z
-             M387.5 208.5 Q411 226 429 251 L373.5 275.5 Q365 260 353.5 248 Z
-             M436 262 Q455 294 461 327.5 H394 Q390 307 380 286.5 Z"/>
-    <path d="M333 180 258 335 238 324 Z"/>
-    <circle cx="240" cy="345" r="21.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <style>svg{color:#111827}@media(prefers-color-scheme:dark){svg{color:#f5f5f5}}</style>
+    <path d="M3.5 19a10 10 0 1 1 17 0zM12 14l5-6"/>
+    <circle cx="12" cy="14" r="1"/>
 </svg>
