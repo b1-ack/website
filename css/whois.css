@@ -152,3 +152,25 @@
 .ping-results th, .ping-results td { padding: 12px 8px; text-align: left; white-space: nowrap; }
 .ping-results td { border-top: 1px solid var(--border-color); }
 .ping-results img { width: 24px; height: 18px; margin-right: 8px; vertical-align: middle; border-radius: 2px; }
+
+.ping-loader {
+    display: inline-flex;
+    gap: 2px;
+    vertical-align: middle;
+    color: #fff;
+}
+[data-theme="light"] .ping-loader { color: #000; }
+.ping-loader > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: ping-wave 1s linear infinite;
+}
+@keyframes ping-wave {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    30%, 90% { transform: scale(.5); opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ping-loader > span { animation-play-state: paused; }
+}

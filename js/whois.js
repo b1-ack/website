@@ -252,29 +252,49 @@ function contactRows(entity) {
             ? value.flat().filter(Boolean).join(', ') || params?.label : value]);
 }
 
+function addPingFlag(parent, country) {
+    const code = country.toLowerCase();
+    const flag = element(parent, 'img');
+    flag.alt = '';
+    const unknown = '../img/icons/flags/unknown.svg';
+    flag.onerror = () => {
+        flag.onerror = null;
+        flag.src = unknown;
+    };
+    flag.src = /^[a-z]{2}$/.test(code) ? '../img/icons/flags/' + code + '.svg' : unknown;
+}
+
 async function showPing(panels, host, signal) {
-    const [place, result, yes, no, error] = {
-        ru: ['Страна, город', 'Результат', 'Есть ответ', 'Нет ответа', 'Не удалось прочитать ответ Check-Host. Возможна блокировка CORS.'],
-        en: ['Country, city', 'Result', 'Reply', 'No reply', 'Cannot read the Check-Host response. CORS may be blocking it.'],
-        de: ['Land, Stadt', 'Ergebnis', 'Antwort', 'Keine Antwort', 'Check-Host-Antwort nicht lesbar. Mögliche CORS-Sperre.'],
-        fr: ['Pays, ville', 'Résultat', 'Réponse', 'Sans réponse', 'Réponse Check-Host inaccessible. Blocage CORS possible.'],
-        ka: ['ქვეყანა, ქალაქი', 'შედეგი', 'პასუხია', 'პასუხი არ არის', 'Check-Host-ის პასუხი მიუწვდომელია. შესაძლოა CORS ბლოკავს მას.']
+    const [place, result, yes, no, rateLimit] = {
+        ru: ['Страна, город', 'Результат', 'Есть ответ', 'Нет ответа', 'Лимит проверок Globalping исчерпан. Попробуйте позже.'],
+        en: ['Country, city', 'Result', 'Reply', 'No reply', 'Globalping limit reached. Try again later.'],
+        de: ['Land, Stadt', 'Ergebnis', 'Antwort', 'Keine Antwort', 'Globalping-Limit erreicht. Bitte später erneut versuchen.'],
+        fr: ['Pays, ville', 'Résultat', 'Réponse', 'Sans réponse', 'Limite Globalping atteinte. Réessayez plus tard.'],
+        ka: ['ქვეყანა, ქალაქი', 'შედეგი', 'პასუხია', 'პასუხი არ არის', 'Globalping-ის ლიმიტი ამოიწურა. სცადეთ მოგვიანებით.']
     }[locale];
     const section = element(panels, 'div', null, 'card wide ping-results');
     const progress = element(section, 'p', loading);
     progress.setAttribute('role', 'status');
     const stop = AbortSignal.any([signal, AbortSignal.timeout(35000)]);
-    async function request(path) {
-        const response = await fetch('https://check-host.net' + path, {
-            headers: { Accept: 'application/json' }, signal: stop, cache: 'no-store'
+    const endpoint = 'https://api.globalping.io/v1/measurements';
+    const waiting = new Map();
+    async function request(path, options = {}) {
+        const response = await fetch(endpoint + path, {
+            signal: stop, credentials: 'omit', referrerPolicy: 'no-referrer', ...options
         });
-        if (!response.ok) throw new Error();
+        if (!response.ok) throw response;
         return response.json();
     }
-    const waiting = new Map();
     try {
-        const { request_id: id, nodes } = await request('/check-ping?host=' + encodeURIComponent(host));
-        if (!id || !nodes || !Object.keys(nodes).length) throw new Error();
+        const { id } = await request('', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'ping', target: host, limit: 20, inProgressUpdates: true,
+                measurementOptions: { packets: 4, ipVersion: host.includes(':') ? 6 : 4 }
+            })
+        });
+        if (!id) throw new Error();
         const grid = element(section, 'table');
         const header = element(element(grid, 'thead'), 'tr');
         for (const label of [place, result, 'RTT min / avg / max (ms)', 'IP']) {
@@ -283,51 +303,63 @@ async function showPing(panels, host, signal) {
         const body = element(grid, 'tbody');
         const regions = new Intl.DisplayNames([locale], { type: 'region' });
         const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-        for (const [node, [code, countryName, city]] of Object.entries(nodes)) {
+        function addRow(node, { country: code, city }) {
             const row = element(body, 'tr');
             const location = element(row, 'td');
-            let name = countryName;
+            let name = code;
+            addPingFlag(location, code || '');
             if (/^[a-z]{2}$/i.test(code)) {
-                const flag = element(location, 'img');
-                flag.alt = '';
-                flag.onerror = () => flag.remove();
-                flag.src = '../img/icons/flags/' + code.toLowerCase() + '.svg';
-                name = regions.of(code.toUpperCase()) || countryName;
+                name = regions.of(code.toUpperCase()) || code;
             }
             element(location, 'span', [name, city].filter(Boolean).join(', '));
+            const status = element(row, 'td');
+            const loader = element(status, 'span', null, 'ping-loader');
+            loader.setAttribute('role', 'img');
+            loader.setAttribute('aria-label', loading);
+            for (let i = 0; i < 10; i++) {
+                element(loader, 'span').style.animationDelay = (i * 100 - 1000) + 'ms';
+            }
             waiting.set(node, {
-                status: element(row, 'td', '…'),
+                status,
                 rtt: element(row, 'td', '—'),
                 ip: element(row, 'td', '—')
             });
         }
-        const total = waiting.size;
-        while (waiting.size) {
-            progress.textContent = (total - waiting.size) + ' / ' + total;
-            await new Promise(resolve => setTimeout(resolve, 2000));
+        let count = 0;
+        while (true) {
+            await new Promise(resolve => setTimeout(resolve, 1000));
             stop.throwIfAborted();
-            const results = await request('/check-result/' + encodeURIComponent(id));
+            const measurement = await request('/' + encodeURIComponent(id), { cache: 'no-cache' });
+            const { results, status: state } = measurement;
+            while (count < results.length) {
+                addRow(count, results[count].probe);
+                count++;
+            }
             for (const [node, { status, rtt, ip }] of waiting) {
-                if (results[node] == null) continue;
-                const packets = results[node][0];
+                const reply = results[node]?.result;
+                if (state === 'in-progress' && (!reply || reply.status === 'in-progress')) continue;
                 waiting.delete(node);
-                if (!Array.isArray(packets) || !packets[0]) {
-                    status.textContent = 'DNS · ' + failed;
+                ip.textContent = reply?.resolvedAddress || '—';
+                if (reply?.status !== 'finished' || !reply.stats?.total) {
+                    status.textContent = failed;
                     continue;
                 }
-                const times = packets.filter(p => p?.[0] === 'OK' && Number.isFinite(p[1])).map(p => p[1] * 1000);
-                status.textContent = (times.length ? '✓ ' + yes : '✕ ' + no) + ' ' + times.length + '/' + packets.length;
-                ip.textContent = packets.find(p => p?.[2])?.[2] || '—';
-                if (times.length) {
-                    const avg = times.reduce((sum, time) => sum + time, 0) / times.length;
-                    rtt.textContent = [Math.min(...times), avg, Math.max(...times)].map(number.format).join(' / ');
+                const { rcv, total, min, avg, max } = reply.stats;
+                status.textContent = (rcv ? '✓ ' + yes : '✕ ' + no) + ' ' + rcv + '/' + total;
+                if (rcv && [min, avg, max].every(Number.isFinite)) {
+                    rtt.textContent = [min, avg, max].map(number.format).join(' / ');
                 }
             }
+            if (state !== 'in-progress') {
+                if (!count || state !== 'finished') throw new Error();
+                break;
+            }
+            progress.textContent = (count - waiting.size) + ' / ' + (measurement.probesCount || count);
         }
         progress.remove();
-    } catch {
+    } catch (error) {
         if (signal.aborted) return;
-        progress.textContent = stop.aborted ? failed : error;
+        progress.textContent = error?.status === 429 ? rateLimit : 'Globalping · ' + failed;
         for (const { status } of waiting.values()) status.textContent = failed;
     }
 }
@@ -347,7 +379,7 @@ function setReportUrl(host, tab, replace = false) {
 
 let activeReport;
 
-function render(data, host) {
+function render(data, host, lookupError = '') {
     const { hosts: hostRecords, subdomains: published, ptr, ...rdap } = data;
     const subdomains = Array.isArray(published) ? published.filter(item => item?.host) : [];
     const hosts = Array.isArray(hostRecords) ? hostRecords.filter(Boolean) : [];
@@ -394,6 +426,7 @@ function render(data, host) {
         }
     }
     function summary() {
+        if (lookupError) element(panels, 'p', lookupError, 'card wide');
         if (domain) {
             table(panels, registration, [[domainLabel, domain], ['ID', data.handle],
                 [registrar, provider && contactRows(provider).find(([key]) => key === nameLabel)?.[1]],
@@ -440,7 +473,7 @@ function render(data, host) {
         tabs.get(key)();
     }
     view('whois', 'Whois', summary);
-    view('rdap', 'RDAP', () => element(card(panels, registry, true), 'pre', JSON.stringify(rdap, null, 2)));
+    view('rdap', 'RDAP', () => element(card(panels, registry, true), 'pre', lookupError || JSON.stringify(rdap, null, 2)));
     if (hosts.length || ns.length || subdomains.length || ptr !== undefined) view('dns', 'DNS', dns);
     if (hosts.length) {
         view('certificates', certificates, tls);
@@ -505,12 +538,12 @@ async function lookup(host) {
     input.value = host;
     report.replaceChildren();
     message.textContent = loading;
-    const timeout = setTimeout(() => controller.abort(), 18000);
+    const timeout = AbortSignal.timeout(18000);
     try {
         const reverse = reverseName(host);
         const [response, ptr] = await Promise.all([
             fetch(api + '/whois/' + host + '?format=json', {
-                signal: controller.signal, cache: 'no-store'
+                signal: AbortSignal.any([controller.signal, timeout]), cache: 'no-store'
             }).catch(() => null),
             reverse ? dnsRecords(reverse, 'PTR', AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])) : undefined
         ]);
@@ -526,13 +559,13 @@ async function lookup(host) {
         if (reverse || hasRecord || hasResults) {
             if (hasResults && !hasRecord) message.textContent = partial;
             render(data, host);
-        } else if (response?.ok) {
-            message.textContent = payload === data && !Object.keys(data).length ? missing : unavailable;
+        } else {
+            const reason = message.textContent || (payload === data && !Object.keys(data).length ? missing : unavailable);
+            message.textContent = '';
+            render({}, host, reason);
         }
     } catch {
         if (pending === controller) message.textContent = unavailable;
-    } finally {
-        clearTimeout(timeout);
     }
 }
 
