@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ka" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1ack - ASCII გენერატორი</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+    <link rel="stylesheet" href="../css/generator.css">
+    <link rel="stylesheet" href="../css/ascii.css">
+    <meta property="og:title" content="B1ack - ASCII გენერატორი">
+    <meta property="og:description" content="გარდაქმენით სურათები და ტექსტი ASCII ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.">
+    <meta name="description" content="გარდაქმენით სურათები და ტექსტი ASCII ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.">
+    <meta property="og:image" content="https://b1ack.net/favicon.svg">
+    <meta property="og:url" content="https://b1ack.net/ge/ascii">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" hreflang="en" href="https://b1ack.net/en/ascii">
+    <link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/ascii">
+    <link rel="alternate" hreflang="de" href="https://b1ack.net/de/ascii">
+    <link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/ascii">
+    <link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/ascii">
+    <link rel="alternate" hreflang="x-default" href="https://b1ack.net/ascii">
+    <link rel="canonical" href="https://b1ack.net/ge/ascii">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "ASCII გენერატორი",
+      "url": "https://b1ack.net/ge/ascii",
+      "description": "გარდაქმენით სურათები და ტექსტი ASCII ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.",
+      "isPartOf": {"@type": "WebSite", "url": "https://b1ack.net/ge"}
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="." class="logo"><img src="../img/b1ack.svg" alt="B1ack Logo"><span class="logo-text">B1ack</span></a>
+            <nav class="nav" id="nav">
+                <div class="nav-lang-bar">
+                    <a href="/en/ascii" class="nav-lang-btn"><img src="../img/icons/en.png" alt="en"></a>
+                    <a href="/ru/ascii" class="nav-lang-btn"><img src="../img/icons/ru.png" alt="ru"></a>
+                    <a href="/de/ascii" class="nav-lang-btn"><img src="../img/icons/de.png" alt="de"></a>
+                    <a href="/fr/ascii" class="nav-lang-btn"><img src="../img/icons/fr.png" alt="fr"></a>
+                    <a href="/ge/ascii" class="nav-lang-btn active"><img src="../img/icons/ge.png" alt="ge"></a>
+                </div>
+                <a href="." class="nav-link">მთავარი</a>
+                <a href="https://os.b1ack.net/ge" class="nav-link">სისტემა</a>
+                <a href="https://wiki.b1ack.net" class="nav-link">დოკუმენტაცია</a>
+                <div class="nav-more" id="nav-more">
+                    <button class="nav-more-toggle" id="nav-more-toggle" aria-label="მეტი">
+                        <svg class="more-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <div class="nav-more-menu" id="nav-more-menu">
+                        <div class="nav-more-header-section">
+                            <a href="weather" class="nav-link">ამინდი</a>
+                            <a href="fingerprint" class="nav-link">ანაბეჭდი</a>
+                            <a href="metadata" class="nav-link">მეტამონაცემები</a>
+                            <a href="whois" class="nav-link">Whois</a>
+                            <a href="generator" class="nav-link">გენერატორი</a>
+                            <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                        </div>
+                        <div class="nav-more-body-section">
+                            <div class="nav-more-grid">
+                                <a href="weather" class="nav-link">ამინდი</a>
+                                <a href="fingerprint" class="nav-link">ანაბეჭდი</a>
+                                <a href="metadata" class="nav-link">მეტამონაცემები</a>
+                                <a href="whois" class="nav-link">Whois</a>
+                                <a href="generator" class="nav-link">გენერატორი</a>
+                                <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="donate" class="nav-link donate-link">შემოწირულობა</a>
+            </nav>
+            <div class="controls">
+                <button class="control-btn" id="theme-toggle"><img class="theme-icon theme-img" id="theme-icon" src="../img/icons/dark.png" alt="Theme"></button>
+                <div class="lang-dropdown">
+                <button class="control-btn lang-dropdown-btn" id="lang-toggle">
+                    <img class="lang-icon" id="lang-icon" src="../img/icons/ge.png" alt="Language">
+                </button>
+                <div class="lang-dropdown-menu" id="lang-dropdown-menu">
+                    <button class="lang-dropdown-item" data-lang="en"><img src="../img/icons/en.png" alt="en"><span class="lang-name">English</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item" data-lang="ru"><img src="../img/icons/ru.png" alt="ru"><span class="lang-name">Русский</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item" data-lang="de"><img src="../img/icons/de.png" alt="de"><span class="lang-name">Deutsch</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item" data-lang="fr"><img src="../img/icons/fr.png" alt="fr"><span class="lang-name">Français</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item active" data-lang="ge"><img src="../img/icons/ge.png" alt="ge"><span class="lang-name">ქართული</span><span class="lang-check">✓</span></button>
+                </div>
+            </div>
+                <a href="donate" class="control-btn"><img class="theme-img" src="../img/icons/donate.png" alt="Donate"></a>
+                <button class="menu-toggle" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="container studio">
+            <section class="card settings">
+                <div class="card-header">
+                    <h1 class="card-title">პარამეტრები</h1>
+                    <button class="ascii-btn" id="reset">განულება</button>
+                </div>
+                <div class="choices"><button type="button" class="ascii-btn" data-source="image">სურათი</button><button type="button" class="ascii-btn" data-source="text">ტექსტი</button></div>
+                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">ASCII</button><button type="button" class="ascii-btn" data-mode="braille">ბრაილი</button></div>
+                <div class="options-scroll">
+                    <div id="image-panel">
+                        <h2>სურათი</h2>
+                        <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                        <button id="drop" class="generate-btn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 15v5h18v-5"/></svg>
+                            ჩააგდეთ სურათი ან დააწკაპუნეთ ასარჩევად
+                            <small>PNG, JPG, GIF, WebP · ან ჩასვით Ctrl+V-ით</small>
+                        </button>
+                        <form id="load">
+                            <label for="url">ან ჩასვით ბმული</label>
+                            <div class="url-row">
+                                <input id="url" placeholder="https://…" inputmode="url" spellcheck="false">
+                                <button type="button" id="clear" aria-label="გასუფთავება">×</button>
+                                <button class="ascii-btn">ჩატვირთვა</button>
+                            </div>
+                        </form>
+                        <p id="error" role="alert" data-message="სურათი ვერ ჩაიტვირთა. სცადეთ ფაილი მოწყობილობიდან."></p>
+                    </div>
+                    <label id="text-panel" hidden>ტექსტი<textarea id="text" rows="3" maxlength="300" placeholder="შეიყვანეთ ტექსტი"></textarea></label>
+                    <h2>სტილები</h2>
+                    <div class="choices"><button type="button" class="ascii-btn" data-style="classic">კლასიკური</button><button type="button" class="ascii-btn" data-style="matrix">მატრიცა</button><button type="button" class="ascii-btn" data-style="amber">ქარვისფერი</button><button type="button" class="ascii-btn" data-style="dots">მკვეთრი ბრაილი</button><button type="button" class="ascii-btn" data-style="color">დეტალური ფერები</button></div>
+                    <label>სიგანე <span><output>120</output> სიმბ.</span><input id="width" type="range" min="16" max="300" value="120"></label>
+                    <label>შრიფტის ზომა <span><output>8</output> px</span><input id="size" type="range" min="4" max="20" value="8"></label>
+                    <label>სიკაშკაშე <span><output>0</output> </span><input id="brightness" type="range" min="-100" max="100" value="0"></label>
+                    <label>კონტრასტი <span><output>0</output> </span><input id="contrast" type="range" min="-100" max="100" value="0"></label>
+                    <label><input type="checkbox" id="invert"> ინვერსია</label>
+                </div>
+            </section>
+            <section class="card ascii-result">
+                <div class="card-header">
+                    <h2 class="card-title">შედეგი</h2>
+                    <div class="actions">
+                        <button id="copy" class="ascii-btn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h12v12H9zM15 5V3H3v12h2"/></svg>კოპირება</button>
+                        <output id="notice" data-ok="✓ კოპირებულია!" data-fail="კოპირება ვერ მოხერხდა"></output>
+                    </div>
+                </div>
+                <div id="empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v16H3zM3 17l5-5 4 4 4-6 5 6M8 8h1"/></svg>
+                    <strong>სურათი არ არის</strong>
+                    <p>ატვირთეთ სურათი პარამეტრების პანელიდან.</p>
+                    <button class="generate-btn" id="choose">აირჩიეთ სურათი</button>
+                </div>
+                <div id="preview" hidden><pre id="art"></pre></div>
+            </section>
+        </div>
+    </main>
+    <div id="cookie-consent" class="cookie-consent">
+        <h3><span class="cookie-dot"></span>Cookies</h3>
+        <p>ჩვენ არ ვაგროვებთ და არ ვინახავთ თქვენს ქუქიებს.</p>
+        <button class="cookie-btn" onclick="acceptCookies()">მიღება</button>
+    </div>
+    <footer>
+        <div class="footer-container">
+            <div class="footer-left">
+                <a href="https://www.gnu.org/licenses/gpl-3.0-standalone.html"><img src="https://b1ack.net/img/gplv3-or-later.png" alt="GPLv3" width="88" height="31" loading="lazy"></a>
+            </div>
+            <div class="footer-center">
+                <a href="mailto:support@b1ack.net">support@b1ack.net</a>
+                <a href="https://github.com/b1-ack" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://discord.gg/NxZEbtEhAp" target="_blank" rel="noopener">Discord</a>
+                <a href="https://t.me/B1ackOS" target="_blank" rel="noopener">Telegram</a>
+            </div>
+            <div class="footer-right">
+                <a href="https://www.gnu.org/licenses/fdl-1.3.en.html" title="GNU Free Documentation License">
+                    <img src="https://b1ack.net/img/gfdl-logo-tiny.png" alt="GFDL" style="height:24px;">
+                </a>
+            </div>
+        </div>
+    </footer>
+    <script src="../js/tool-header.js"></script>
+    <script src="../js/ascii.js"></script>
+</body>
+</html>

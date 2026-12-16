@@ -529,4 +529,59 @@
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://b1ack.net/en/ascii</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/ascii"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/ascii"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/ascii"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/ascii"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ru/ascii</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/ascii"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/ascii"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/ascii"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/ascii"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/de/ascii</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/ascii"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/ascii"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/ascii"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/ascii"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/fr/ascii</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/ascii"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/ascii"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/ascii"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/ascii"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ge/ascii</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/ascii"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/ascii"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/ascii"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/ascii"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/ascii"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>
