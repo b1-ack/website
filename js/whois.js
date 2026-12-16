@@ -17,6 +17,7 @@ const translations = {
         invalid: "Enter a valid domain or IP address.",
         missing: "No registration record found.",
         unavailable: "Service unavailable. Try again later.",
+        partial: "Registration data is unavailable. Showing the available results.",
         created: "Created",
         updated: "Updated",
         expires: "Expires",
@@ -54,6 +55,7 @@ const translations = {
         invalid: "Введите корректный домен или IP-адрес.",
         missing: "Регистрационная запись не найдена.",
         unavailable: "Сервис недоступен. Попробуйте позже.",
+        partial: "Данные о регистрации недоступны. Показаны только полученные сведения.",
         created: "Создан",
         updated: "Обновлён",
         expires: "Истекает",
@@ -91,6 +93,7 @@ const translations = {
         invalid: "Gültige Domain oder IP-Adresse eingeben.",
         missing: "Kein Eintrag gefunden.",
         unavailable: "Dienst nicht verfügbar. Bitte später erneut versuchen.",
+        partial: "Registrierungsdaten sind nicht verfügbar. Die verfügbaren Ergebnisse werden angezeigt.",
         created: "Erstellt",
         updated: "Aktualisiert",
         expires: "Ablauf",
@@ -128,6 +131,7 @@ const translations = {
         invalid: "Saisissez un domaine ou une adresse IP valide.",
         missing: "Aucun enregistrement trouvé.",
         unavailable: "Service indisponible. Réessayez plus tard.",
+        partial: "Les données d’enregistrement sont indisponibles. Seuls les résultats disponibles sont affichés.",
         created: "Création",
         updated: "Modification",
         expires: "Expiration",
@@ -165,6 +169,7 @@ const translations = {
         invalid: "შეიყვანეთ სწორი დომენი ან IP მისამართი.",
         missing: "ჩანაწერი ვერ მოიძებნა.",
         unavailable: "სერვისი მიუწვდომელია. სცადეთ მოგვიანებით.",
+        partial: "რეგისტრაციის მონაცემები მიუწვდომელია. ნაჩვენებია მხოლოდ მიღებული ინფორმაცია.",
         created: "შეიქმნა",
         updated: "განახლდა",
         expires: "ვადა იწურება",
@@ -193,7 +198,7 @@ const translations = {
 };
 const {
     registration, dates, servers, statusLabel, contacts, certificates, network,
-    loading, invalid, missing, unavailable, created, updated, expires,
+    loading, invalid, missing, unavailable, partial, created, updated, expires,
     registrar, country, nameLabel, address, refresh, empty, failed,
     hideContacts, showContacts,
     issuer, validFrom, validTo, organization, phone, registry, certNote,
@@ -247,8 +252,105 @@ function contactRows(entity) {
             ? value.flat().filter(Boolean).join(', ') || params?.label : value]);
 }
 
+async function showPing(panels, host, signal) {
+    const [place, result, yes, no, error] = {
+        ru: ['Страна, город', 'Результат', 'Есть ответ', 'Нет ответа', 'Не удалось прочитать ответ Check-Host. Возможна блокировка CORS.'],
+        en: ['Country, city', 'Result', 'Reply', 'No reply', 'Cannot read the Check-Host response. CORS may be blocking it.'],
+        de: ['Land, Stadt', 'Ergebnis', 'Antwort', 'Keine Antwort', 'Check-Host-Antwort nicht lesbar. Mögliche CORS-Sperre.'],
+        fr: ['Pays, ville', 'Résultat', 'Réponse', 'Sans réponse', 'Réponse Check-Host inaccessible. Blocage CORS possible.'],
+        ka: ['ქვეყანა, ქალაქი', 'შედეგი', 'პასუხია', 'პასუხი არ არის', 'Check-Host-ის პასუხი მიუწვდომელია. შესაძლოა CORS ბლოკავს მას.']
+    }[locale];
+    const section = element(panels, 'div', null, 'card wide ping-results');
+    const progress = element(section, 'p', loading);
+    progress.setAttribute('role', 'status');
+    const stop = AbortSignal.any([signal, AbortSignal.timeout(35000)]);
+    async function request(path) {
+        const response = await fetch('https://check-host.net' + path, {
+            headers: { Accept: 'application/json' }, signal: stop, cache: 'no-store'
+        });
+        if (!response.ok) throw new Error();
+        return response.json();
+    }
+    const waiting = new Map();
+    try {
+        const { request_id: id, nodes } = await request('/check-ping?host=' + encodeURIComponent(host));
+        if (!id || !nodes || !Object.keys(nodes).length) throw new Error();
+        const grid = element(section, 'table');
+        const header = element(element(grid, 'thead'), 'tr');
+        for (const label of [place, result, 'RTT min / avg / max (ms)', 'IP']) {
+            element(header, 'th', label).scope = 'col';
+        }
+        const body = element(grid, 'tbody');
+        const regions = new Intl.DisplayNames([locale], { type: 'region' });
+        const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+        for (const [node, [code, countryName, city]] of Object.entries(nodes)) {
+            const row = element(body, 'tr');
+            const location = element(row, 'td');
+            let name = countryName;
+            if (/^[a-z]{2}$/i.test(code)) {
+                const flag = element(location, 'img');
+                flag.alt = '';
+                flag.onerror = () => flag.remove();
+                flag.src = '../img/icons/flags/' + code.toLowerCase() + '.svg';
+                name = regions.of(code.toUpperCase()) || countryName;
+            }
+            element(location, 'span', [name, city].filter(Boolean).join(', '));
+            waiting.set(node, {
+                status: element(row, 'td', '…'),
+                rtt: element(row, 'td', '—'),
+                ip: element(row, 'td', '—')
+            });
+        }
+        const total = waiting.size;
+        while (waiting.size) {
+            progress.textContent = (total - waiting.size) + ' / ' + total;
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            stop.throwIfAborted();
+            const results = await request('/check-result/' + encodeURIComponent(id));
+            for (const [node, { status, rtt, ip }] of waiting) {
+                if (results[node] == null) continue;
+                const packets = results[node][0];
+                waiting.delete(node);
+                if (!Array.isArray(packets) || !packets[0]) {
+                    status.textContent = 'DNS · ' + failed;
+                    continue;
+                }
+                const times = packets.filter(p => p?.[0] === 'OK' && Number.isFinite(p[1])).map(p => p[1] * 1000);
+                status.textContent = (times.length ? '✓ ' + yes : '✕ ' + no) + ' ' + times.length + '/' + packets.length;
+                ip.textContent = packets.find(p => p?.[2])?.[2] || '—';
+                if (times.length) {
+                    const avg = times.reduce((sum, time) => sum + time, 0) / times.length;
+                    rtt.textContent = [Math.min(...times), avg, Math.max(...times)].map(number.format).join(' / ');
+                }
+            }
+        }
+        progress.remove();
+    } catch {
+        if (signal.aborted) return;
+        progress.textContent = stop.aborted ? failed : error;
+        for (const { status } of waiting.values()) status.textContent = failed;
+    }
+}
+
+function currentTab() {
+    return location.hash.split('/')[1] || 'whois';
+}
+
+function setReportUrl(host, tab, replace = false) {
+    const hash = '#' + host + '/' + tab;
+    if (location.hash !== hash) {
+        if (replace) history.replaceState(null, '', hash);
+        else history.pushState(null, '', hash);
+    }
+    for (const link of document.querySelectorAll('.nav-lang-btn')) link.hash = hash;
+}
+
+let activeReport;
+
 function render(data, host) {
-    const { hosts = [], subdomains = [], ptr, ...rdap } = data;
+    const { hosts: hostRecords, subdomains: published, ptr, ...rdap } = data;
+    const subdomains = Array.isArray(published) ? published.filter(item => item?.host) : [];
+    const hosts = Array.isArray(hostRecords) ? hostRecords.filter(Boolean) : [];
     const domain = data.ldhName || data.unicodeName;
     const entities = data.entities || [];
     const provider = entities.find(item => item.roles?.includes('registrar'));
@@ -256,7 +358,7 @@ function render(data, host) {
         Object.values(item.ipAddresses || {}).flat().join(', ') || 'NS']);
     const events = { registration: created, 'last changed': updated, expiration: expires, 'last update of RDAP database': dbUpdated };
     const dateRows = (data.events || []).map(event => [events[event.eventAction] || event.eventAction, date(event.eventDate)]);
-    const status = data.status?.join('\n');
+    const status = Array.isArray(data.status) ? data.status.join('\n') : data.status;
     element(report, 'h2', host);
     const nav = element(report, 'div', null, 'report-nav');
     const panels = element(report, 'div', null, 'panels');
@@ -318,27 +420,42 @@ function render(data, host) {
             entities.forEach(contact);
         }
     }
-    function view(label, draw) {
+    const lookupSignal = pending.signal;
+    let pingController;
+    const tabs = new Map();
+    function view(key, label, draw) {
         const button = element(nav, 'button', label, 'generate-btn');
-        button.onclick = () => {
+        button.onclick = () => selectTab(key);
+        tabs.set(key, () => {
             for (const item of nav.querySelectorAll('button:not(.reload)')) item.setAttribute('aria-pressed', String(item === button));
+            pingController?.abort();
             panels.replaceChildren();
             draw();
-        };
+        });
         return button;
     }
-    const first = view('Whois', summary);
-    view('RDAP', () => element(card(panels, registry, true), 'pre', JSON.stringify(rdap, null, 2)));
-    if (hosts.length || ptr !== undefined) view('DNS', dns);
-    if (hosts.length) {
-        view(certificates, tls);
+    function selectTab(key, replace = false) {
+        if (!tabs.has(key)) key = 'whois';
+        setReportUrl(host, key, replace);
+        tabs.get(key)();
     }
+    view('whois', 'Whois', summary);
+    view('rdap', 'RDAP', () => element(card(panels, registry, true), 'pre', JSON.stringify(rdap, null, 2)));
+    if (hosts.length || ns.length || subdomains.length || ptr !== undefined) view('dns', 'DNS', dns);
+    if (hosts.length) {
+        view('certificates', certificates, tls);
+    }
+    view('ping', 'Ping', () => {
+        pingController = new AbortController();
+        showPing(panels, host, AbortSignal.any([lookupSignal, pingController.signal]));
+    }).classList.add('ping');
     const reload = element(nav, 'button', null, 'generate-btn reload');
     reload.title = refresh;
     reload.setAttribute('aria-label', refresh);
     reload.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg>';
     reload.onclick = () => lookup(host);
-    first.click();
+    activeReport = { host, selectTab };
+    selectTab(currentTab(), true);
 }
 
 function hostname(value) {
@@ -372,29 +489,15 @@ async function dnsRecords(host, type, signal) {
 function reverseName(ip) {
     if (/^\d+(?:\.\d+){3}$/.test(ip)) return ip.split('.').reverse().join('.') + '.in-addr.arpa';
     if (!ip.includes(':')) return null;
-    // hostname() has already normalized IPv6, including embedded IPv4 addresses.
     const [left, right = []] = ip.split('::').map(side => side ? side.split(':') : []);
     const groups = [...left, ...Array(8 - left.length - right.length).fill('0'), ...right];
     return groups.map(group => group.padStart(4, '0')).join('').split('').reverse().join('.') + '.ip6.arpa';
 }
 
-async function resolvePublishedNames(data, domain, signal) {
-    const names = domain === 'b1ack.net' ? ['api.b1ack.net', 'os.b1ack.net', 'wiki.b1ack.net'] : [];
-    const publicNames = [...names, ...searches].filter(name =>
-        name.endsWith('.' + domain) && /^[a-z0-9.-]+$/.test(name) &&
-        !data.hosts?.some(item => item.host === name));
-    const dnsSignal = AbortSignal.any([signal, AbortSignal.timeout(4000)]);
-    return Promise.all([...new Set(publicNames)].slice(0, 15).map(async host => {
-        const [ipv4, ipv6] = await Promise.all([
-            dnsRecords(host, 'A', dnsSignal), dnsRecords(host, 'AAAA', dnsSignal)
-        ]);
-        return { host, ipv4, ipv6 };
-    }));
-}
-
 const lookupSection = form.closest('.lookup');
 let pending;
 async function lookup(host) {
+    activeReport = null;
     lookupSection.classList.add('submitted');
     pending?.abort();
     const controller = new AbortController();
@@ -402,7 +505,6 @@ async function lookup(host) {
     input.value = host;
     report.replaceChildren();
     message.textContent = loading;
-    for (const link of document.querySelectorAll('.nav-lang-btn')) link.hash = location.hash;
     const timeout = setTimeout(() => controller.abort(), 18000);
     try {
         const reverse = reverseName(host);
@@ -412,18 +514,21 @@ async function lookup(host) {
             }).catch(() => null),
             reverse ? dnsRecords(reverse, 'PTR', AbortSignal.any([controller.signal, AbortSignal.timeout(4000)])) : undefined
         ]);
-        const data = await response?.json().catch(() => null) || {};
+        const payload = await response?.json().catch(() => null);
+        const data = payload && typeof payload === 'object' && !Array.isArray(payload) ? payload : {};
         if (reverse) data.ptr = ptr;
         if (pending !== controller) return;
-        const domain = (data.ldhName || data.hosts?.at(-1)?.host)?.toLowerCase();
-        if (domain && (host === domain || host.endsWith('.' + domain))) {
-            data.subdomains = await resolvePublishedNames(data, domain, controller.signal);
-            if (pending !== controller) return;
-        }
         message.textContent = response?.ok ? '' : response?.status === 404 ? missing :
             response?.status === 400 ? invalid : unavailable;
-        if (reverse || data.objectClassName || data.hosts?.length) render(data, host);
-        else if (response?.ok) message.textContent = unavailable;
+        const hasRecord = data.objectClassName || data.ldhName || data.unicodeName ||
+            data.startAddress || data.nameservers?.length || data.events?.length || data.entities?.length;
+        const hasResults = data.hosts?.length || data.subdomains?.length || ptr?.length;
+        if (reverse || hasRecord || hasResults) {
+            if (hasResults && !hasRecord) message.textContent = partial;
+            render(data, host);
+        } else if (response?.ok) {
+            message.textContent = payload === data && !Object.keys(data).length ? missing : unavailable;
+        }
     } catch {
         if (pending === controller) message.textContent = unavailable;
     } finally {
@@ -443,17 +548,23 @@ function search(value, remember = true) {
         return;
     }
     if (remember) saveSearch(host);
-    if (location.hash !== '#' + host) history.pushState(null, '', '#' + host);
+    const tab = currentTab();
+    if (!remember && activeReport?.host === host && pending) {
+        activeReport.selectTab(tab, true);
+        return;
+    }
+    setReportUrl(host, tab, !remember);
     lookup(host);
 }
 
 function restore() {
     if (location.hash) {
-        try { search(decodeURIComponent(location.hash.slice(1)), false); }
+        try { search(decodeURIComponent(location.hash.slice(1).split('/')[0]), false); }
         catch { message.textContent = invalid; }
     } else {
         pending?.abort();
         pending = null;
+        activeReport = null;
         input.value = message.textContent = '';
         for (const link of document.querySelectorAll('.nav-lang-btn')) link.hash = '';
         lookupSection.classList.remove('submitted');
@@ -504,7 +615,6 @@ function saveSearch(host) {
     try {
         localStorage.setItem(historyKey, JSON.stringify(searches));
     } catch {
-        // Keep the in-memory list when storage is disabled.
     }
     showSearches();
 }

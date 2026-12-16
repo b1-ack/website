@@ -112,7 +112,8 @@
 .report-nav { gap: 8px; margin-bottom: 20px; }
 .report-nav .generate-btn { padding: 10px 16px; text-decoration: none; }
 .report-nav [aria-pressed=true] { background: var(--accent-hover); box-shadow: var(--shadow-md); }
-.report-nav .reload { display: grid; place-items: center; margin-left: auto; padding: 10px; }
+.report-nav .ping { margin-left: auto; }
+.report-nav .reload { display: grid; place-items: center; padding: 10px; }
 .panels {
     display: grid;
     gap: 20px;
@@ -146,3 +147,8 @@
 .panels details .card { margin-top: 16px; box-shadow: none; background: var(--accent-color); }
 .examples { overflow-wrap: anywhere; }
 .examples button { overflow-wrap: anywhere; max-width: 100%; }
+.ping-results { overflow-x: auto; }
+.ping-results table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ping-results th, .ping-results td { padding: 12px 8px; text-align: left; white-space: nowrap; }
+.ping-results td { border-top: 1px solid var(--border-color); }
+.ping-results img { width: 24px; height: 18px; margin-right: 8px; vertical-align: middle; border-radius: 2px; }

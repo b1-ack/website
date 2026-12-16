@@ -24,7 +24,7 @@
 #dial text { fill: currentColor; font-size: 13px; opacity: .7; }
 #dial span { font-weight: 600; }
 #dial strong { display: block; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 500; line-height: 1.4; }
-#dial small, #status { opacity: .65; font-size: .92rem; }
+#dial small, #status, #server { opacity: .65; font-size: .92rem; }
 #actions {
     display: flex;
     flex-wrap: wrap;
@@ -67,12 +67,15 @@
     margin-top: 24px;
 }
 #results > .card { box-shadow: none; }
+#results > [data-card="download"] { order: 1; }
+#results > [data-card="upload"] { order: 2; }
+#results > .wide { order: 3; }
+#results:not(:has([data-card="upload"])) > [data-card="download"],
+#results:not(:has([data-card="download"])) > [data-card="upload"] { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: no-preference) {
     #results > .card {
         animation: speed-card-in .55s cubic-bezier(.22, .61, .36, 1) backwards;
     }
-    #results [data-card="upload"] { animation-delay: 60ms; }
-    #results [data-card="latency"] { animation-delay: 120ms; }
 }
 @keyframes speed-card-in {
     from { opacity: 0; clip-path: inset(0 0 100% 0 round 16px); }

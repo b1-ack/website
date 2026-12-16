@@ -606,20 +606,18 @@ a.tab-btn {
     border: 1px solid var(--border-color);
     border-radius: 12px;
     padding: 1.5rem;
-    transition: transform 0.3s, box-shadow 0.3s;
+    transition: transform 0.3s;
     text-align: center;
     width: 100%;
     max-width: 320px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
     position: relative;
 }
 
 .os-card:hover {
     border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: var(--shadow-lg);
 }
 
 [data-theme="light"] .os-card:hover {

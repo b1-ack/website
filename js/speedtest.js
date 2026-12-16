@@ -70,12 +70,61 @@
     }
     new ResizeObserver(drawDial).observe(dial);
 
+    const server = document.getElementById('server');
+    let serverRequest = 0;
+    const localCities = {
+        ru: { SOF: 'София', TBS: 'Тбилиси', IST: 'Стамбул', FRA: 'Франкфурт', WAW: 'Варшава', AMS: 'Амстердам', CDG: 'Париж', LHR: 'Лондон' },
+        ge: { SOF: 'სოფია', TBS: 'თბილისი', IST: 'სტამბოლი', FRA: 'ფრანკფურტი', WAW: 'ვარშავა', AMS: 'ამსტერდამი', CDG: 'პარიზი', LHR: 'ლონდონი' },
+        de: { TBS: 'Tiflis', WAW: 'Warschau' },
+        fr: { TBS: 'Tbilissi', FRA: 'Francfort', WAW: 'Varsovie', LHR: 'Londres' }
+    };
+
+    async function getServerCode() {
+        // Probe the same upload endpoint used by the measurement engine.
+        try {
+            const response = await fetch('https://speed.cloudflare.com/__up?bytes=1', {
+                method: 'POST', body: '0', cache: 'no-store', signal: AbortSignal.timeout(3000)
+            });
+            const code = response.headers.get('cf-meta-colo');
+            if (response.ok && /^[A-Z]{3}$/.test(code)) return code;
+        } catch { /* Some networks block uploads. Try Cloudflare trace instead. */ }
+
+        const response = await fetch('https://speed.cloudflare.com/cdn-cgi/trace', {
+            cache: 'no-store', signal: AbortSignal.timeout(5000)
+        });
+        if (response.ok) return (await response.text()).match(/^colo=([A-Z]{3})$/m)?.[1];
+    }
+
+    async function locateServer() {
+        const request = ++serverRequest;
+        const label = server.querySelector('span');
+        label.textContent = '—';
+        server.hidden = false;
+        try {
+            const code = await getServerCode();
+            if (!code || request !== serverRequest) return;
+            label.textContent = code;
+            // City codes from https://www.cloudflarestatus.com/api/v2/components.json
+            const locations = await fetch('../js/speedtest-locations.json');
+            const location = (await locations.json())[code];
+            if (!location || request !== serverRequest) return;
+            const [city, country] = location;
+            const region = new Intl.DisplayNames([locale], {type: 'region'}).of(country);
+            label.textContent = (localCities[locale]?.[code] || city) + ', ' + region + ' (' + code + ')';
+        } catch { /* Location is optional and must not delay the test. */ }
+    }
+
     function card(key, label, wide = false) {
         // Keep the animated section mounted while measurements refresh.
         let panel = results.querySelector('[data-card="' + key + '"]');
         if (!panel) {
+            // Only wait for cards that actually have a running reveal.
+            const remaining = Array.from(results.children).flatMap(el => el.getAnimations())
+                .filter(animation => animation.animationName === 'speed-card-in')
+                .map(animation => animation.effect.getComputedTiming().endTime - animation.currentTime);
             panel = element(results, 'section', null, wide ? 'card wide' : 'card');
             panel.dataset.card = key;
+            panel.style.animationDelay = Math.max(0, ...remaining) + 'ms';
         }
         panel.replaceChildren();
         element(panel, 'h2', label, 'card-title');
@@ -124,7 +173,7 @@
         samples.push(...points.map(p => [label, p, unit]));
     }
 
-    function render(r, done) {
+    function render(r, done, failed = false) {
         const s = r.getSummary();
         const down = r.getDownloadBandwidthPoints(), up = r.getUploadBandwidthPoints();
         const speeds = [s.download, s.upload].map((bps,i) =>
@@ -135,6 +184,7 @@
         const opened = Array.from(results.querySelectorAll('details[open]'), el => el.dataset.key);
         samples = [];
         [down, up].forEach((points,i) => {
+            if (!points.length) return;
             const panel = card(i ? 'upload' : 'download', labels[i]);
             plot(panel, points.map(p => p.bps));
             for (const bytes of new Set(points.map(p => p.bytes))) {
@@ -142,25 +192,28 @@
                     points.filter(p => p.bytes === bytes).map(p => p.bps / 1e6), units[i]);
             }
         });
-        const latency = card('latency', labels[2], true);
-        const modes = element(latency, 'div', null, 'latency-modes');
         const pings = [r.getUnloadedLatencyPoints(), r.getDownLoadedLatencyPoints(), r.getUpLoadedLatencyPoints()];
-        const jitters = [s.jitter, s.downLoadedJitter, s.upLoadedJitter];
-        [s.latency, s.downLoadedLatency, s.upLoadedLatency].forEach((ms,i) => {
-            const label = [t.idle, ...labels][i];
-            const mode = element(modes, 'div');
-            row(mode, label, number(pings[i].length ? ms : null) + ' ' + units[2]);
-            row(mode, t.jitter, number(jitters[i]) + ' ' + units[2]);
-            detail(mode, label, pings[i], units[2]);
-        });
-        row(latency, t.loss, s.packetLoss == null ? t.unavailable : number(s.packetLoss * 100) + '%');
+        if (pings.some(points => points.length) && (done || failed || up.length || results.querySelector('[data-card="latency"]'))) {
+            const latency = card('latency', labels[2], true);
+            const modes = element(latency, 'div', null, 'latency-modes');
+            const jitters = [s.jitter, s.downLoadedJitter, s.upLoadedJitter];
+            [s.latency, s.downLoadedLatency, s.upLoadedLatency].forEach((ms,i) => {
+                const label = [t.idle, ...labels][i];
+                const mode = element(modes, 'div');
+                row(mode, label, number(pings[i].length ? ms : null) + ' ' + units[2]);
+                row(mode, t.jitter, number(jitters[i]) + ' ' + units[2]);
+                detail(mode, label, pings[i], units[2]);
+            });
+            row(latency, t.loss, s.packetLoss == null ? t.unavailable : number(s.packetLoss * 100) + '%');
+        }
         results.querySelectorAll('details').forEach(el => {
             el.dataset.key = el.firstChild.textContent.split(' (')[0];
             el.open = opened.includes(el.dataset.key);
         });
         if (!done) return;
-        const quality = card('quality', t.quality, true);
         const scores = r.getScores();
+        if (!Object.keys(scores).length) return;
+        const quality = card('quality', t.quality, true);
         for (const key of ['streaming','gaming','rtc']) {
             const score = scores[key]?.classificationIdx;
             row(quality, t[key], score == null ? t.unavailable : '★'.repeat(score + 1) + '☆'.repeat(4 - score));
@@ -195,6 +248,7 @@
         }
         start.disabled = true;
         current = null;
+        locateServer();
         meter.classList.add('running');
         status.textContent = '…';
         [copy, share, save].forEach(el => el.hidden = true);
@@ -228,14 +282,16 @@
                 if (engine !== test) return;
                 phase = null;
                 render(r, true);
-                if (!current.values.every(Number.isFinite)) return finish(t.error);
+                if (!current.values.every(Number.isFinite) || !r.getUploadBandwidthPoints().length ||
+                    !r.getDownloadBandwidthPoints().length || !r.getUnloadedLatencyPoints().length) {
+                    return finish(t.error);
+                }
                 copy.hidden = share.hidden = save.hidden = false;
                 finish(new Date(current.time).toLocaleTimeString(locale));
             };
+            // Cloudflare continues after recoverable errors and calls onFinish for fatal ones.
             test.onError = () => {
-                if (engine !== test) return;
-                test.pause();
-                finish(t.error);
+                if (engine === test) render(test.results, false, true);
             };
             start.disabled = false;
             button(t.pause, 'M8 5v14M16 5v14');
