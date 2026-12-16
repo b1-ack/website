@@ -79,6 +79,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://b1ack.net/en/whois</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/whois"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/whois"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/whois"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://b1ack.net/en/generator</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/generator"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/generator"/>
@@ -119,6 +130,17 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/fingerprint"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/fingerprint"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/fingerprint"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ru/whois</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/whois"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/whois"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/whois"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -167,6 +189,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://b1ack.net/de/whois</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/whois"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/whois"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/whois"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://b1ack.net/de/generator</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/generator"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/generator"/>
@@ -211,6 +244,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://b1ack.net/fr/whois</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/whois"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/whois"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/whois"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://b1ack.net/fr/generator</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/generator"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/generator"/>
@@ -251,6 +295,17 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/fingerprint"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/fingerprint"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/fingerprint"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ge/whois</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/whois"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/whois"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/whois"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>

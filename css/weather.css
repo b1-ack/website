@@ -272,7 +272,8 @@ footer img:hover { opacity: 1; }
     border-radius: 12px; color: var(--text-color); font-size: 1rem;
     transition: var(--transition); outline: none;
 }
-.wloc-input:focus { border-color: var(--blue); }
+.wloc-input:focus { border-color: #fff; }
+[data-theme="light"] .wloc-input:focus { border-color: var(--text-color); }
 .wloc-input::placeholder { opacity: 0.4; }
 .wloc-clear {
     position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
