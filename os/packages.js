@@ -8,7 +8,7 @@
     const labels = results.dataset;
     const lookup = form.closest('.lookup');
     let request;
-    let catalog;
+    const repositories = { local: 'B1ackOS', sid: 'Debian Sid', dmo: 'deb-multimedia Sid' };
 
     const architectures = ['amd64', 'arm64', 'i386'];
     for (const value of architectures) {
@@ -27,26 +27,6 @@
         return filtered;
     }
 
-    async function localPackages(signal) {
-        if (catalog) return catalog;
-        const response = await fetch('../deb/packages.list', { signal });
-        if (!response.ok) throw new Error();
-        const text = await response.text();
-        const rows = text.split(/^Package: /m).slice(1).map(block => ({
-            name: block.split(/\r?\n/, 1)[0].trim(),
-            version: block.match(/^Version: (.+)$/m)?.[1],
-            arch: block.match(/^Architecture: (.+)$/m)?.[1],
-            component: block.match(/^Component: (.+)$/m)?.[1],
-            directory: block.match(/^Directory: (.+)$/m)?.[1].trim(),
-            filename: block.match(/^(?:Filename|Path): (.+)$/m)?.[1],
-            description: block.match(/^Description: (.+)$/m)?.[1],
-            maintainer: block.match(/^Maintainer: (.+)$/m)?.[1]
-        }));
-        if (!rows.length) throw new Error();
-        catalog = rows;
-        return rows;
-    }
-
     function element(tag, text) {
         const node = document.createElement(tag);
         node.textContent = text;
@@ -58,7 +38,7 @@
         const response = await fetch('https://api.ftp-master.debian.org/madison?' + params, { signal });
         if (!response.ok) throw new Error();
         const [packages] = await response.json();
-        const info = packages?.[row.name]?.unstable?.[row.version];
+        const info = packages?.[row.name]?.[row.component === 'main' ? 'unstable' : 'unstable/' + row.component]?.[row.version];
         if (!info?.source || !info.component) return null;
 
         const source = info.source;
@@ -91,17 +71,20 @@
         details.addEventListener('toggle', onToggle);
     }
 
-    function packageRow(row, sid, signal) {
+    function packageRow(row, source, signal) {
+        const base = source === 'dmo' ? 'https://www.deb-multimedia.org/' : '../deb/';
+        const sid = source === 'sid';
         const details = element('details', '');
         const summary = element('summary', '');
         for (const value of [row.name, row.version, row.arch, row.component]) {
             summary.append(element('span', value || '—'));
         }
+        summary.firstElementChild.append(element('small', repositories[source]));
         const info = element('dl', '');
         for (const [label, value] of [
-            [repo.getAttribute('aria-label'), sid ? 'Debian Sid' : 'B1ackOS'],
+            [repo.getAttribute('aria-label'), repositories[source]],
             [labels.directory, sid ? labels.loading : row.directory],
-            [labels.file, sid ? null : (row.filename || (row.directory ? null : labels.missing))],
+            [labels.file, sid ? null : (row.files || (row.directory ? null : labels.missing))],
             [field.options[1].text, row.maintainer],
             [labels.description, row.description]
         ]) {
@@ -109,9 +92,17 @@
             const content = element('dd', value);
             if (sid && label === labels.directory) {
                 lazyDebianDirectory(details, content, row, signal);
+            } else if (row.files && label === labels.file) {
+                content.replaceChildren();
+                for (const [architecture, path] of Object.entries(row.files)) {
+                    if (arch.value && architecture !== 'all' && architecture !== arch.value) continue;
+                    const link = element('a', path.split('/').pop());
+                    link.href = base + path;
+                    content.append(link, ' ');
+                }
             } else if (label === labels.directory) {
                 const link = element('a', value);
-                link.href = '../deb/' + value.replace(/\/+$/, '') + '/';
+                link.href = base + value.replace(/\/+$/, '') + '/';
                 content.replaceChildren(link);
             }
             info.append(element('dt', label), content);
@@ -125,60 +116,6 @@
         }
         details.append(summary, info);
         return details;
-    }
-
-    // Match the whole name when a wildcard is present. All other characters are literal.
-    function namePattern(query) {
-        const parts = query.split(/\*+/);
-        const prefix = parts.shift();
-        const suffix = parts.pop();
-        return name => {
-            if (!name.startsWith(prefix) || !name.endsWith(suffix)) return false;
-            let cursor = prefix.length;
-            for (const part of parts) {
-                const position = name.indexOf(part, cursor);
-                if (position < 0) return false;
-                cursor = position + part.length;
-            }
-            return cursor <= name.length - suffix.length;
-        };
-    }
-
-    // Cache the archive index for this page only. Madison filters it to unstable.
-    let maintainerIndex;
-    async function searchArchive(params, offset, signal, matches) {
-        if (!maintainerIndex) {
-            const response = await fetch('https://mirrors.xtom.com/debian/indices/Maintainers.gz', { signal });
-            if (!response.ok) throw new Error();
-            const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-            maintainerIndex = await new Response(stream).text();
-        }
-
-        const byName = params.get('field') === 'name';
-        const names = new Map();
-        let next = null;
-        let skipped = 0;
-        for (const [, name, maintainer] of maintainerIndex.matchAll(/^([a-z0-9.+-]+)[ \t]+(.+)$/gm)) {
-            if (!matches(byName ? name : maintainer.toLowerCase())) continue;
-            if (skipped++ < offset) continue;
-            if (names.size === 40) {
-                next = offset + names.size;
-                break;
-            }
-            names.set(name, maintainer);
-        }
-        const rows = [];
-        if (!names.size) return { rows, next };
-        const filters = new URLSearchParams({ package: [...names.keys()].join(' '), s: 'unstable', f: 'json' });
-        const versions = await fetch('https://api.ftp-master.debian.org/madison?' + filters, { signal });
-        if (!versions.ok) throw new Error();
-        const [packages] = await versions.json();
-        for (const [name, maintainer] of names) {
-            for (const [version, info] of Object.entries(packages?.[name]?.unstable || {})) {
-                rows.push({ name, version, maintainer, component: info.component, arch: info.architectures.join(' ') });
-            }
-        }
-        return { rows, next };
     }
 
     function showResults(params, signal) {
@@ -201,85 +138,52 @@
         signal.addEventListener('abort', () => observer.disconnect(), { once: true });
         section.append(grid, status, end);
         results.append(section);
-        let remaining;
-        let next = params.get('q') && repo.value !== 'local' ? 0 : null;
-        const includeLocal = repo.value !== 'sid';
-        const errors = [];
-        const selected = params.get('arch');
-
         const term = params.get('q');
-        const wildcard = params.get('field') === 'name' && term.includes('*');
-        const matches = wildcard ? namePattern(term) : value => value.includes(term);
-        // Debian's web search does not interpret shell patterns.
-        let useArchive = wildcard;
-        async function sidPage() {
-            if (!useArchive) {
-                try {
-                    const query = new URLSearchParams(params);
-                    query.set('offset', next);
-                    const response = await fetch('https://api.b1ack.net/packages?' + query, { signal });
-                    if (!response.ok) throw new Error();
-                    return await response.json();
-                } catch (error) {
-                    if (signal.aborted || next) throw error;
-                    useArchive = true;
-                }
-            }
-            return searchArchive(params, next, signal, matches);
-        }
+        const sources = repo.value ? [repo.value] : term ? Object.keys(repositories) : ['local'];
+        const offsets = new Map(sources.map(source => [source, 0]));
+        const errors = [];
 
         // Insert late results without rebuilding expanded rows.
-        function insert(batch, sid) {
+        function insert(batch, source) {
             for (const row of batch) {
-                const item = packageRow(row, sid, signal);
-                item.dataset.name = row.name;
+                const item = packageRow(row, source, signal);
+                item.dataset.name = (row.name === term ? '0' : '1') + row.name;
                 let low = 0;
                 let high = rows.childElementCount;
                 while (low < high) {
                     const middle = (low + high) >> 1;
-                    if (rows.children[middle].dataset.name <= row.name) low = middle + 1;
+                    if (rows.children[middle].dataset.name <= item.dataset.name) low = middle + 1;
                     else high = middle;
                 }
                 rows.insertBefore(item, rows.children.item(low));
             }
         }
 
-        async function loadLocal() {
-            if (!remaining) {
-                const local = await localPackages(signal);
-                remaining = supportedRows(local, selected).filter(row =>
-                    matches((row[params.get('field')] || '').toLowerCase())
-                );
+        async function loadPage(source, offset) {
+            const query = new URLSearchParams(params);
+            query.set('repo', source);
+            query.set('offset', offset);
+            try {
+                const response = await fetch('https://api.b1ack.net/packages?' + query, { signal });
+                if (!response.ok) throw new Error();
+                const data = await response.json();
+                if (signal.aborted) return;
+                insert(supportedRows(data.rows, params.get('arch')), source);
+                if (data.next == null) offsets.delete(source);
+                else offsets.set(source, data.next);
+            } catch {
+                offsets.delete(source);
+                errors.push(labels.error + ' ' + repositories[source]);
             }
-            insert(remaining.splice(0, 30), false);
-        }
-
-        async function loadSid() {
-            const data = await sidPage();
-            insert(supportedRows(data.rows, selected), true);
-            next = data.next ?? null;
         }
 
         async function load() {
             observer.disconnect();
             status.textContent = labels.loading;
-            const jobs = [];
-            if (includeLocal && (!remaining || remaining.length)) {
-                jobs.push(loadLocal().catch(() => {
-                    remaining = [];
-                    errors.push(labels.error + ' B1ackOS');
-                }));
-            }
-            if (next !== null) {
-                jobs.push(loadSid().catch(() => {
-                    next = null;
-                    errors.push(labels.error + ' Debian Sid');
-                }));
-            }
-            await Promise.all(jobs);
+            await Promise.all([...offsets].map(([source, offset]) => loadPage(source, offset)));
             if (signal.aborted) return;
             status.textContent = errors.join(' · ');
-            if (next !== null || remaining?.length) observer.observe(end);
+            if (offsets.size) observer.observe(end);
             else if (!rows.childElementCount && !errors.length) status.textContent = labels.empty;
         }
         load();

@@ -437,51 +437,95 @@ async function handleIssue(request, headers) {
   }
 }
 
-// packages.debian.org only supports searches by package name, not maintainer.
-async function searchSidNames(query, arch) {
-  const params = new URLSearchParams({ keywords: query, searchon: 'names', suite: 'sid', section: 'all' });
-  if (arch) params.set('arch', arch);
-  const response = await fetch('https://packages.debian.org/search?' + params, {
-    headers: { 'Accept-Language': 'en' },
-  });
-  if (!response.ok) throw new Error('Debian search unavailable');
-  const html = await response.text();
-  const rows = [];
-  for (const block of html.split('<li class="sid">').slice(1)) {
-    const item = block.split('</li>')[0];
-    const name = item.match(/href="\/sid\/([a-z0-9.+-]+)"/)?.[1];
-    if (!name) continue;
-    const component = item.match(/>(non-free-firmware|non-free|contrib)</)?.[1] || 'main';
-    const description = item.match(/\):\s*([^<\n]+)/)?.[1]?.trim();
-    for (const match of item.matchAll(/<br>\s*([^\s<]+): ([a-z0-9 -]+)/g)) {
-      rows.push({ name, component, description, version: match[1], arch: match[2].trim() });
-    }
-  }
-  // Use the paginated archive index when the website truncates broad searches.
-  if (html.includes('too generic')) return searchSidIndex(query, arch, 0, false);
-  if (!rows.length && !html.includes('psearchnoresult')) throw new Error('Unexpected Debian response');
-  return { rows };
+// Match the whole name when a wildcard is present. All other characters are literal.
+function namePattern(query) {
+    const parts = query.split(/\*+/);
+    const prefix = parts.shift();
+    const suffix = parts.pop();
+    return name => {
+        if (!name.startsWith(prefix) || !name.endsWith(suffix)) return false;
+        let cursor = prefix.length;
+        for (const part of parts) {
+            const position = name.indexOf(part, cursor);
+            if (position < 0) return false;
+            cursor = position + part.length;
+        }
+        return cursor <= name.length - suffix.length;
+    };
 }
 
-async function searchSidIndex(query, arch, offset, byMaintainer) {
-  const response = await fetch('https://deb.debian.org/debian/indices/Maintainers.gz', {
-    cf: { cacheEverything: true, cacheTtl: 3600 },
-  });
-  if (!response.ok) throw new Error('Maintainers unavailable');
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-  const index = await new Response(stream).text();
+const packageCache = new Map();
+const packageArchitectures = ['amd64', 'arm64', 'i386'];
+
+async function readIndex(url) {
+  const response = await fetch(url, { cf: { cacheEverything: true, cacheTtl: 1800 } });
+  if (!response.ok) throw new Error('Index unavailable');
+  return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).text();
+}
+
+async function readCatalog(repo) {
+  if (repo === 'sid') {
+    const text = await readIndex('https://deb.debian.org/debian/indices/Maintainers.gz');
+    const index = new Map();
+    for (const [, name, maintainer] of text.matchAll(/^([a-z0-9.+-]+)[ \t]+(.+)$/gm)) {
+      index.set(name, maintainer);
+    }
+    return index;
+  }
+  const local = repo === 'local';
+  const root = local ? 'https://os.b1ack.net/deb/dists/B1ackOS' : 'https://www.deb-multimedia.org/dists/sid';
+  const components = local ? ['main', 'contrib', 'non-free', 'non-free-firmware'] : ['main', 'non-free'];
+  const rows = new Map();
+  await Promise.all(components.flatMap(component => packageArchitectures.map(async arch => {
+    const text = await readIndex(`${root}/${component}/binary-${arch}/Packages.gz`);
+    for (const block of text.split(/^Package: /m).slice(1)) {
+      const name = block.split('\n', 1)[0].trim();
+      const version = block.match(/^Version: (.+)$/m)?.[1];
+      const architecture = block.match(/^Architecture: (.+)$/m)?.[1];
+      const filename = block.match(/^Filename: (.+)$/m)?.[1];
+      if (!filename || !version || !architecture) continue;
+      const key = [name, version, component].join('/');
+      if (!rows.has(key)) {
+        rows.set(key, {
+          name, version, component, files: {},
+          directory: filename.slice(0, filename.lastIndexOf('/')),
+          maintainer: block.match(/^Maintainer: (.+)$/m)?.[1],
+          description: block.match(/^Description: (.+)$/m)?.[1],
+        });
+      }
+      const row = rows.get(key);
+      row.files[architecture] = filename;
+      row.arch = Object.keys(row.files).join(' ');
+    }
+  })));
+  return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name) ||
+    a.version.localeCompare(b.version) || a.component.localeCompare(b.component));
+}
+
+async function getCatalog(repo) {
+  const cached = packageCache.get(repo);
+  if (cached?.expires > Date.now()) return cached.data;
+  const data = await readCatalog(repo);
+  packageCache.set(repo, { data, expires: Date.now() + 1800000 });
+  return data;
+}
+
+async function searchSidIndex(index, matches, arch, offset, byMaintainer, exact) {
   const names = new Map();
   let skipped = 0;
   let next = null;
-  for (const match of index.matchAll(/^([a-z0-9.+-]+)[ \t]+(.+)$/gm)) {
-    const value = byMaintainer ? match[2].toLowerCase() : match[1];
-    if (!value.includes(query)) continue;
+  if (exact && index.has(exact)) {
+    if (!offset) names.set(exact, index.get(exact));
+    skipped++;
+  }
+  for (const [name, maintainer] of index) {
+    if (name === exact || !matches(byMaintainer ? maintainer.toLowerCase() : name)) continue;
     if (skipped++ < offset) continue;
     if (names.size >= 40) {
       next = offset + names.size;
       break;
     }
-    names.set(match[1], match[2]);
+    names.set(name, maintainer);
   }
   const rows = [];
   // The archive-wide Maintainers file also includes packages outside unstable.
@@ -491,7 +535,10 @@ async function searchSidIndex(query, arch, offset, byMaintainer) {
     if (!versions.ok) throw new Error('Debian versions unavailable');
     const [packages] = await versions.json();
     for (const [name, maintainer] of names) {
-      for (const [version, info] of Object.entries(packages?.[name]?.unstable || {})) {
+      const suites = Object.entries(packages?.[name] || {});
+      const versions = suites.filter(([suite]) => suite === 'unstable' || suite.startsWith('unstable/'))
+        .flatMap(([, entries]) => Object.entries(entries));
+      for (const [version, info] of versions) {
         const arches = info.architectures.filter(a => a !== 'source');
         if (!arches.length || (arch && !arches.includes('all') && !arches.includes(arch))) continue;
         rows.push({ name, maintainer, version, component: info.component, arch: arches.join(' ') });
@@ -505,18 +552,28 @@ async function handlePackages(url, headers) {
   const query = url.searchParams.get('q')?.trim().toLowerCase();
   const arch = url.searchParams.get('arch') || '';
   const offset = Number(url.searchParams.get('offset') || 0);
-  if (!query || query.length > 100 || !['', 'amd64', 'arm64', 'i386'].includes(arch) || !Number.isSafeInteger(offset) || offset < 0) {
+  const repo = url.searchParams.get('repo') || 'sid';
+  if (!['local', 'sid', 'dmo'].includes(repo) || query == null || (!query && repo === 'sid') || query.length > 100 || !['', 'amd64', 'arm64', 'i386'].includes(arch) || !Number.isSafeInteger(offset) || offset < 0) {
     return jsonResponse({ error: 'Invalid query' }, 400, headers);
   }
   try {
     const byMaintainer = url.searchParams.get('field') === 'maintainer';
-    // The HTML search sometimes returns an interactive page instead of results.
-    const result = byMaintainer || offset
-      ? await searchSidIndex(query, arch, offset, byMaintainer)
-      : await searchSidNames(query, arch).catch(() => searchSidIndex(query, arch, 0, false));
-    return jsonResponse(result, 200, headers);
+    const matches = !byMaintainer && query.includes('*') ? namePattern(query) : value => value.includes(query);
+    const catalog = await getCatalog(repo);
+    const exact = !byMaintainer && /^[a-z0-9][a-z0-9.+-]*$/.test(query) ? query : null;
+    if (repo === 'sid') {
+      return jsonResponse(await searchSidIndex(catalog, matches, arch, offset, byMaintainer, exact), 200, headers);
+    }
+    const filtered = catalog.filter(row =>
+      (!arch || row.files.all || row.files[arch]) &&
+      matches(byMaintainer ? (row.maintainer || '').toLowerCase() : row.name)
+    );
+    if (exact) filtered.sort((a, b) => Number(b.name === exact) - Number(a.name === exact));
+    const rows = filtered.slice(offset, offset + 30);
+    const next = offset + rows.length;
+    return jsonResponse({ rows, next: next < filtered.length ? next : null }, 200, headers);
   } catch {
-    return jsonResponse({ error: 'Debian unavailable' }, 502, headers);
+    return jsonResponse({ error: 'Repository unavailable' }, 502, headers);
   }
 }
 

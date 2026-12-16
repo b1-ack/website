@@ -224,7 +224,7 @@ function initApp() {
             captchaRetry.hidden = false;
         };
         try {
-            const response = await fetch('../site-key.json', { signal: AbortSignal.timeout(10000) });
+            const response = await fetch('https://raw.githubusercontent.com/b1-ack/website/refs/heads/main/os/site-key.json', { signal: AbortSignal.timeout(10000) });
             if (!response.ok) throw new Error('site-key.json: ' + response.status);
             const { siteKey } = await response.json();
             if (!siteKey?.trim()) throw new Error('Missing Turnstile site key');

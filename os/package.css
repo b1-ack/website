@@ -89,6 +89,7 @@
 }
 .packages summary::-webkit-details-marker { display: none; }
 .packages summary span:first-child { font-weight: 600; }
+.packages summary small { display: block; font-weight: 400; opacity: .8; }
 .packages summary:hover, .packages details[open] summary { background: var(--accent-color); }
 .packages summary:focus-visible { outline-offset: -2px; }
 .packages summary::after {
