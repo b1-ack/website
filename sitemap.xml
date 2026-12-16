@@ -474,4 +474,59 @@
     <priority>0.9</priority>
     <changefreq>weekly</changefreq>
   </url>
+  <url>
+    <loc>https://b1ack.net/en/metadata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/metadata"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/metadata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/metadata"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ru/metadata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/metadata"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/metadata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/metadata"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/de/metadata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/metadata"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/metadata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/metadata"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/fr/metadata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/metadata"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/metadata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/metadata"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ge/metadata</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/metadata"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/metadata"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/metadata"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/metadata"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/metadata"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
 </urlset>

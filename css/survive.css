@@ -587,3 +587,10 @@ footer img:hover {
         text-align: center;
     }
 }
+
+@media (max-width: 767px) {
+    .nav.active {
+        max-height: calc(100dvh - 60px);
+        overflow-y: auto;
+    }
+}

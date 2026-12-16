@@ -717,3 +717,10 @@ footer img:hover {
         padding: 24px;
     }
 }
+
+@media (max-width: 767px) {
+    .nav.active {
+        max-height: calc(100dvh - 60px);
+        overflow-y: auto;
+    }
+}
