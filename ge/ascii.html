@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B1ack - ASCII გენერატორი</title>
+    <title>B1ack - სიმბოლოების გენერატორი</title>
     <link rel="icon" type="image/svg+xml" href="../img/icons/braille.svg">
     <link rel="stylesheet" href="../css/generator.css">
     <link rel="stylesheet" href="../css/ascii.css">
-    <meta property="og:title" content="B1ack - ASCII გენერატორი">
-    <meta property="og:description" content="გარდაქმენით სურათები და ტექსტი ASCII ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.">
-    <meta name="description" content="გარდაქმენით სურათები და ტექსტი ASCII ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.">
+    <meta property="og:title" content="B1ack - სიმბოლოების გენერატორი">
+    <meta property="og:description" content="გარდაქმენით სურათები და ტექსტი ტექსტური ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.">
+    <meta name="description" content="გარდაქმენით სურათები და ტექსტი ტექსტური ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.">
     <meta property="og:image" content="https://b1ack.net/img/icons/braille.svg">
     <meta property="og:url" content="https://b1ack.net/ge/ascii">
     <meta property="og:type" content="website">
@@ -25,9 +25,9 @@
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
-      "name": "ASCII გენერატორი",
+      "name": "სიმბოლოების გენერატორი",
       "url": "https://b1ack.net/ge/ascii",
-      "description": "გარდაქმენით სურათები და ტექსტი ASCII ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.",
+      "description": "გარდაქმენით სურათები და ტექსტი ტექსტური ან ბრაილის სიმბოლოებით შექმნილ ნახატებად ბრაუზერშივე.",
       "isPartOf": {"@type": "WebSite", "url": "https://b1ack.net/ge"}
     }
     </script>
@@ -55,21 +55,23 @@
                     </button>
                     <div class="nav-more-menu" id="nav-more-menu">
                         <div class="nav-more-header-section">
-                            <a href="weather" class="nav-link">ამინდი</a>
                             <a href="fingerprint" class="nav-link">ანაბეჭდი</a>
+                            <a href="speedtest" class="nav-link">სიჩქარე</a>
+                            <a href="whois" class="nav-link">მისამართები</a>
                             <a href="metadata" class="nav-link">მეტამონაცემები</a>
-                            <a href="whois" class="nav-link">Whois</a>
+                            <a href="weather" class="nav-link">ამინდი</a>
                             <a href="generator" class="nav-link">გენერატორი</a>
-                            <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                            <a href="ascii" class="nav-link active" aria-current="page">სიმბოლოები</a>
                         </div>
                         <div class="nav-more-body-section">
                             <div class="nav-more-grid">
-                                <a href="weather" class="nav-link">ამინდი</a>
                                 <a href="fingerprint" class="nav-link">ანაბეჭდი</a>
+                                <a href="speedtest" class="nav-link">სიჩქარე</a>
+                                <a href="whois" class="nav-link">მისამართები</a>
                                 <a href="metadata" class="nav-link">მეტამონაცემები</a>
-                                <a href="whois" class="nav-link">Whois</a>
+                                <a href="weather" class="nav-link">ამინდი</a>
                                 <a href="generator" class="nav-link">გენერატორი</a>
-                                <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                                <a href="ascii" class="nav-link active" aria-current="page">სიმბოლოები</a>
                             </div>
                         </div>
                     </div>
@@ -107,7 +109,7 @@
                     <button class="ascii-btn" id="reset">განულება</button>
                 </div>
                 <div class="choices"><button type="button" class="ascii-btn" data-source="image">სურათი</button><button type="button" class="ascii-btn" data-source="text">ტექსტი</button></div>
-                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">ASCII</button><button type="button" class="ascii-btn" data-mode="braille">ბრაილი</button></div>
+                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">სიმბოლოები</button><button type="button" class="ascii-btn" data-mode="braille">ბრაილი</button></div>
                 <div class="options-scroll">
                     <div id="image-panel">
                         <h2>სურათი</h2>

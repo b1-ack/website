@@ -739,6 +739,7 @@ function langLoadError() {
 async function loadHashes() {
     try {
         const response = await fetch('https://raw.githubusercontent.com/b1-ack/website/refs/heads/main/os/hash.json');
+        if (!response.ok) return;
         const data = await response.json();
         const files = data.files;
 
@@ -763,7 +764,7 @@ async function loadHashes() {
                 downloadBtn.href = fileData.url;
             }
 
-            if (fileData.size) {
+            if (typeof fileData.size === 'string' && fileData.size.trim()) {
                 const sizeEl = card.querySelector('.file-size');
                 if (sizeEl) {
                     sizeEl.textContent = fileData.size;

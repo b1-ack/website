@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B1ack - Test de débit</title>
+    <link rel="icon" type="image/svg+xml" href="../img/icons/speedtest.svg">
+    <link rel="stylesheet" href="../css/generator.css">
+    <link rel="stylesheet" href="../css/speedtest.css">
+    <meta property="og:title" content="B1ack - Test de débit">
+    <meta property="og:description" content="Mesurez les débits descendant et montant, la latence et la gigue avec Cloudflare.">
+    <meta name="description" content="Mesurez les débits descendant et montant, la latence et la gigue avec Cloudflare.">
+    <meta property="og:image" content="https://b1ack.net/img/icons/speedtest.svg">
+    <meta property="og:url" content="https://b1ack.net/fr/speedtest">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="alternate" hreflang="en" href="https://b1ack.net/en/speedtest">
+    <link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/speedtest">
+    <link rel="alternate" hreflang="de" href="https://b1ack.net/de/speedtest">
+    <link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/speedtest">
+    <link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/speedtest">
+    <link rel="alternate" hreflang="x-default" href="https://b1ack.net/speedtest">
+    <meta name="twitter:title" content="B1ack - Test de débit">
+    <meta name="twitter:description" content="Mesurez les débits descendant et montant, la latence et la gigue avec Cloudflare.">
+    <meta name="twitter:image" content="https://b1ack.net/img/icons/speedtest.svg">
+    <link rel="canonical" href="https://b1ack.net/fr/speedtest">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      "name": "Test de débit",
+      "url": "https://b1ack.net/fr/speedtest",
+      "description": "Mesurez les débits descendant et montant, la latence et la gigue avec Cloudflare.",
+      "isPartOf": {"@type": "WebSite", "url": "https://b1ack.net/fr"}
+    }
+    </script>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="." class="logo"><img src="../img/b1ack.svg" alt="B1ack Logo"><span class="logo-text">B1ack</span></a>
+            <nav class="nav" id="nav">
+                <div class="nav-lang-bar">
+                    <a href="/en/speedtest" class="nav-lang-btn"><img src="../img/icons/en.png" alt="en"></a>
+                    <a href="/ru/speedtest" class="nav-lang-btn"><img src="../img/icons/ru.png" alt="ru"></a>
+                    <a href="/de/speedtest" class="nav-lang-btn"><img src="../img/icons/de.png" alt="de"></a>
+                    <a href="/fr/speedtest" class="nav-lang-btn active"><img src="../img/icons/fr.png" alt="fr"></a>
+                    <a href="/ge/speedtest" class="nav-lang-btn"><img src="../img/icons/ge.png" alt="ge"></a>
+                </div>
+                <a href="." class="nav-link">Accueil</a>
+                <a href="https://os.b1ack.net/fr" class="nav-link">Système</a>
+                <a href="https://wiki.b1ack.net" class="nav-link">Documentation</a>
+                <div class="nav-more" id="nav-more">
+                    <button class="nav-more-toggle" id="nav-more-toggle" aria-label="Plus">
+                        <svg class="more-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                    <div class="nav-more-menu" id="nav-more-menu">
+                        <div class="nav-more-header-section">
+                            <a href="fingerprint" class="nav-link">Empreinte</a>
+                            <a href="speedtest" class="nav-link active" aria-current="page">Débit</a>
+                            <a href="whois" class="nav-link">Adresses</a>
+                            <a href="metadata" class="nav-link">Métadonnées</a>
+                            <a href="weather" class="nav-link">Météo</a>
+                            <a href="generator" class="nav-link">Générateur</a>
+                            <a href="ascii" class="nav-link">Symboles</a>
+                        </div>
+                        <div class="nav-more-body-section">
+                            <div class="nav-more-grid">
+                                <a href="fingerprint" class="nav-link">Empreinte</a>
+                                <a href="speedtest" class="nav-link active" aria-current="page">Débit</a>
+                                <a href="whois" class="nav-link">Adresses</a>
+                                <a href="metadata" class="nav-link">Métadonnées</a>
+                                <a href="weather" class="nav-link">Météo</a>
+                                <a href="generator" class="nav-link">Générateur</a>
+                                <a href="ascii" class="nav-link">Symboles</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="donate" class="nav-link donate-link">Don</a>
+            </nav>
+            <div class="controls">
+                <button class="control-btn" id="theme-toggle"><img class="theme-icon theme-img" id="theme-icon" src="../img/icons/dark.png" alt="Theme"></button>
+                <div class="lang-dropdown">
+                <button class="control-btn lang-dropdown-btn" id="lang-toggle">
+                    <img class="lang-icon" id="lang-icon" src="../img/icons/fr.png" alt="Language">
+                </button>
+                <div class="lang-dropdown-menu" id="lang-dropdown-menu">
+                    <button class="lang-dropdown-item" data-lang="en"><img src="../img/icons/en.png" alt="en"><span class="lang-name">English</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item" data-lang="ru"><img src="../img/icons/ru.png" alt="ru"><span class="lang-name">Русский</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item" data-lang="de"><img src="../img/icons/de.png" alt="de"><span class="lang-name">Deutsch</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item active" data-lang="fr"><img src="../img/icons/fr.png" alt="fr"><span class="lang-name">Français</span><span class="lang-check">✓</span></button>
+                    <button class="lang-dropdown-item" data-lang="ge"><img src="../img/icons/ge.png" alt="ge"><span class="lang-name">ქართული</span><span class="lang-check">✓</span></button>
+                </div>
+            </div>
+                <a href="donate" class="control-btn"><img class="theme-img" src="../img/icons/donate.png" alt="Donate"></a>
+                <button class="menu-toggle" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="container" id="speedtest"
+             data-pause="Pause"
+             data-resume="Reprendre"
+             data-retry="Relancer"
+             data-copied="Copié"
+             data-quality="Qualité du réseau"
+             data-streaming="Streaming"
+             data-gaming="Jeux"
+             data-rtc="Appels vidéo"
+             data-idle="Au repos"
+             data-jitter="Gigue"
+             data-loss="Perte de paquets"
+             data-unavailable="Indisponible"
+             data-error="Échec du test Cloudflare. Réessayez."
+             data-failed="Échec de la copie"
+             data-current="Test actuel"
+             data-mb="Mo"
+             data-kb="ko"
+             data-measurements="Mesures">
+            <section id="meter">
+                <h1>Test de débit</h1>
+                <div id="dial">
+                    <svg aria-hidden="true"></svg>
+                    <div><span>Réception</span><strong>—</strong><small>Mbit/s</small></div>
+                    <div><span>Envoi</span><strong>—</strong><small>Mbit/s</small></div>
+                    <div><span>Latence</span><strong>—</strong><small>ms</small></div>
+                </div>
+                <div id="actions">
+                    <button class="generate-btn" id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l14-8z"/></svg><span>Démarrer</span></button>
+                    <button class="generate-btn" hidden title="Copier" aria-label="Copier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v12H9zM15 6V3H4v12h2"/></svg></button>
+                    <button class="generate-btn" hidden title="Partager" aria-label="Partager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 13v8h16v-8"/></svg></button>
+                    <button class="generate-btn" hidden title="Télécharger le CSV" aria-label="Télécharger le CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button>
+                    <output id="notice"></output>
+                </div>
+                <p id="status" role="status"></p>
+            </section>
+            <div id="results"></div>
+        </div>
+    </main>
+    <div id="cookie-consent" class="cookie-consent">
+        <h3><span class="cookie-dot"></span>Cookies</h3>
+        <p>Nous ne collectons ni ne stockons vos cookies.</p>
+        <button class="cookie-btn" onclick="acceptCookies()">Accepter</button>
+    </div>
+    <footer>
+        <div class="footer-container">
+            <div class="footer-left">
+                <a href="https://www.gnu.org/licenses/gpl-3.0-standalone.html"><img src="https://b1ack.net/img/gplv3-or-later.png" alt="GPLv3" width="88" height="31" loading="lazy"></a>
+            </div>
+            <div class="footer-center">
+                <a href="mailto:support@b1ack.net">support@b1ack.net</a>
+                <a href="https://github.com/b1-ack" target="_blank" rel="noopener">GitHub</a>
+                <a href="https://discord.gg/NxZEbtEhAp" target="_blank" rel="noopener">Discord</a>
+                <a href="https://t.me/B1ackOS" target="_blank" rel="noopener">Telegram</a>
+            </div>
+            <div class="footer-right">
+                <a href="https://www.gnu.org/licenses/fdl-1.3.en.html" title="GNU Free Documentation License">
+                    <img src="https://b1ack.net/img/gfdl-logo-tiny.png" alt="GFDL" style="height:24px;">
+                </a>
+            </div>
+        </div>
+    </footer>
+    <script src="../js/tool-header.js"></script>
+    <script src="../js/speedtest.js"></script>
+</body>
+</html>

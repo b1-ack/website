@@ -1,0 +1,124 @@
+#meter {
+    min-height: calc(100svh - 232px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+#meter.running { min-height: 0; }
+#meter h1 { font-size: 2rem; margin-bottom: 28px; }
+#dial {
+    width: min(100%, 960px);
+    aspect-ratio: 3 / 1;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    padding: 0 9%;
+    font-variant-numeric: tabular-nums;
+}
+#dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#dial line { stroke: var(--accent-hover); stroke-width: 2; transition: stroke .25s; }
+#dial line.lit { stroke: currentColor; }
+#dial text { fill: currentColor; font-size: 13px; opacity: .7; }
+#dial span { font-weight: 600; }
+#dial strong { display: block; font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 500; line-height: 1.4; }
+#dial small, #status { opacity: .65; font-size: .92rem; }
+#actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 28px 0 12px;
+    position: relative;
+}
+#actions .generate-btn {
+    width: auto;
+    font-family: inherit;
+    padding: 14px;
+}
+#actions button:not([hidden]) { display: flex; align-items: center; gap: 8px; }
+#actions #start { padding: 14px 24px; }
+#actions svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+#notice:not(:empty) {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    padding: .3rem .8rem;
+    background: var(--text-color);
+    color: var(--bg-color);
+    border-radius: 4px;
+    font-size: .75rem;
+    animation: dismiss 2s forwards;
+}
+@keyframes dismiss { 80% { opacity: 1; } to { opacity: 0; } }
+#results {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+#results > .card { box-shadow: none; }
+@media (prefers-reduced-motion: no-preference) {
+    #results > .card {
+        animation: speed-card-in .55s cubic-bezier(.22, .61, .36, 1) backwards;
+    }
+    #results [data-card="upload"] { animation-delay: 60ms; }
+    #results [data-card="latency"] { animation-delay: 120ms; }
+}
+@keyframes speed-card-in {
+    from { opacity: 0; clip-path: inset(0 0 100% 0 round 16px); }
+    to { opacity: 1; clip-path: inset(0 0 0 0 round 16px); }
+}
+#results h2 { margin-bottom: 16px; }
+#results .row, #results summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: .94rem;
+}
+#results .row span { opacity: .7; }
+#results b { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+#results summary { cursor: pointer; border-top: 1px solid var(--border-color); }
+#results summary::after { content: '+'; }
+#results details[open] summary::after { content: '−'; }
+#results details p { opacity: .75; font-size: .88rem; padding: 8px 0; }
+#results .plot { width: 100%; height: 96px; margin: 8px 0; display: block; }
+#results .wide { grid-column: 1 / -1; }
+.latency-modes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 12px;
+}
+.latency-modes + .row { border-top: 1px solid var(--border-color); }
+@media (max-width: 767px) {
+    .latency-modes { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    #meter h1 { font-size: 1.6rem; }
+    #dial { aspect-ratio: 2 / 1; padding: 0 5%; }
+    #dial strong { font-size: 5.5vw; }
+    #dial span, #dial small { font-size: clamp(.58rem, 2.65vw, .9rem); }
+    #dial span { overflow-wrap: anywhere; display: block; }
+    #dial text { font-size: 10px; }
+    #actions { gap: 6px; }
+    #actions #start { padding: 12px 16px; }
+    #actions .generate-btn { padding: 12px; }
+    #results { grid-template-columns: minmax(0,1fr); gap: 16px; }
+}
+@media (max-width: 560px) {
+    #actions { width: 100%; }
+    #actions #start:has(+ button:not([hidden])) {
+        width: 100%;
+        justify-content: center;
+    }
+}

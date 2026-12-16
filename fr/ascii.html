@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B1ack - Générateur ASCII</title>
+    <title>B1ack - Générateur de dessins en caractères</title>
     <link rel="icon" type="image/svg+xml" href="../img/icons/braille.svg">
     <link rel="stylesheet" href="../css/generator.css">
     <link rel="stylesheet" href="../css/ascii.css">
-    <meta property="og:title" content="B1ack - Générateur ASCII">
-    <meta property="og:description" content="Transformez vos images et textes en art ASCII ou en dessins en braille dans votre navigateur.">
-    <meta name="description" content="Transformez vos images et textes en art ASCII ou en dessins en braille dans votre navigateur.">
+    <meta property="og:title" content="B1ack - Générateur de dessins en caractères">
+    <meta property="og:description" content="Transformez vos images et textes en dessins composés de caractères ou en dessins en braille dans votre navigateur.">
+    <meta name="description" content="Transformez vos images et textes en dessins composés de caractères ou en dessins en braille dans votre navigateur.">
     <meta property="og:image" content="https://b1ack.net/img/icons/braille.svg">
     <meta property="og:url" content="https://b1ack.net/fr/ascii">
     <meta property="og:type" content="website">
@@ -25,9 +25,9 @@
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
-      "name": "Générateur ASCII",
+      "name": "Générateur de dessins en caractères",
       "url": "https://b1ack.net/fr/ascii",
-      "description": "Transformez vos images et textes en art ASCII ou en dessins en braille dans votre navigateur.",
+      "description": "Transformez vos images et textes en dessins composés de caractères ou en dessins en braille dans votre navigateur.",
       "isPartOf": {"@type": "WebSite", "url": "https://b1ack.net/fr"}
     }
     </script>
@@ -55,21 +55,23 @@
                     </button>
                     <div class="nav-more-menu" id="nav-more-menu">
                         <div class="nav-more-header-section">
-                            <a href="weather" class="nav-link">Météo</a>
                             <a href="fingerprint" class="nav-link">Empreinte</a>
+                            <a href="speedtest" class="nav-link">Débit</a>
+                            <a href="whois" class="nav-link">Adresses</a>
                             <a href="metadata" class="nav-link">Métadonnées</a>
-                            <a href="whois" class="nav-link">Whois</a>
+                            <a href="weather" class="nav-link">Météo</a>
                             <a href="generator" class="nav-link">Générateur</a>
-                            <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                            <a href="ascii" class="nav-link active" aria-current="page">Symboles</a>
                         </div>
                         <div class="nav-more-body-section">
                             <div class="nav-more-grid">
-                                <a href="weather" class="nav-link">Météo</a>
                                 <a href="fingerprint" class="nav-link">Empreinte</a>
+                                <a href="speedtest" class="nav-link">Débit</a>
+                                <a href="whois" class="nav-link">Adresses</a>
                                 <a href="metadata" class="nav-link">Métadonnées</a>
-                                <a href="whois" class="nav-link">Whois</a>
+                                <a href="weather" class="nav-link">Météo</a>
                                 <a href="generator" class="nav-link">Générateur</a>
-                                <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                                <a href="ascii" class="nav-link active" aria-current="page">Symboles</a>
                             </div>
                         </div>
                     </div>
@@ -107,7 +109,7 @@
                     <button class="ascii-btn" id="reset">Réinitialiser</button>
                 </div>
                 <div class="choices"><button type="button" class="ascii-btn" data-source="image">Image</button><button type="button" class="ascii-btn" data-source="text">Texte</button></div>
-                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">ASCII</button><button type="button" class="ascii-btn" data-mode="braille">Braille</button></div>
+                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">Symboles</button><button type="button" class="ascii-btn" data-mode="braille">Braille</button></div>
                 <div class="options-scroll">
                     <div id="image-panel">
                         <h2>Image</h2>

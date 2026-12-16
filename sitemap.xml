@@ -90,6 +90,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://b1ack.net/en/speedtest</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/speedtest"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://b1ack.net/en/generator</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/generator"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/generator"/>
@@ -141,6 +152,17 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ru/speedtest</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/speedtest"/>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>
@@ -200,6 +222,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://b1ack.net/de/speedtest</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/speedtest"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://b1ack.net/de/generator</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/generator"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/generator"/>
@@ -255,6 +288,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://b1ack.net/fr/speedtest</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/speedtest"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://b1ack.net/fr/generator</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/generator"/>
     <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/generator"/>
@@ -306,6 +350,17 @@
     <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/whois"/>
     <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/whois"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/whois"/>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://b1ack.net/ge/speedtest</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://b1ack.net/en/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://b1ack.net/ru/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://b1ack.net/de/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://b1ack.net/fr/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://b1ack.net/ge/speedtest"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://b1ack.net/speedtest"/>
     <priority>0.7</priority>
     <changefreq>monthly</changefreq>
   </url>

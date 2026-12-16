@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B1ack - ASCII-генератор</title>
+    <title>B1ack - Генератор символьной графики</title>
     <link rel="icon" type="image/svg+xml" href="../img/icons/braille.svg">
     <link rel="stylesheet" href="../css/generator.css">
     <link rel="stylesheet" href="../css/ascii.css">
-    <meta property="og:title" content="B1ack - ASCII-генератор">
-    <meta property="og:description" content="Превращайте изображения и текст в ASCII-графику или рисунки из символов Брайля прямо в браузере.">
-    <meta name="description" content="Превращайте изображения и текст в ASCII-графику или рисунки из символов Брайля прямо в браузере.">
+    <meta property="og:title" content="B1ack - Генератор символьной графики">
+    <meta property="og:description" content="Превращайте изображения и текст в символьную графику или рисунки из символов Брайля прямо в браузере.">
+    <meta name="description" content="Превращайте изображения и текст в символьную графику или рисунки из символов Брайля прямо в браузере.">
     <meta property="og:image" content="https://b1ack.net/img/icons/braille.svg">
     <meta property="og:url" content="https://b1ack.net/ru/ascii">
     <meta property="og:type" content="website">
@@ -25,9 +25,9 @@
     {
       "@context": "https://schema.org",
       "@type": "WebPage",
-      "name": "ASCII-генератор",
+      "name": "Генератор символьной графики",
       "url": "https://b1ack.net/ru/ascii",
-      "description": "Превращайте изображения и текст в ASCII-графику или рисунки из символов Брайля прямо в браузере.",
+      "description": "Превращайте изображения и текст в символьную графику или рисунки из символов Брайля прямо в браузере.",
       "isPartOf": {"@type": "WebSite", "url": "https://b1ack.net/ru"}
     }
     </script>
@@ -58,21 +58,23 @@
                     </button>
                     <div class="nav-more-menu" id="nav-more-menu">
                         <div class="nav-more-header-section">
-                            <a href="weather" class="nav-link">Погода</a>
                             <a href="fingerprint" class="nav-link">Отпечаток</a>
+                            <a href="speedtest" class="nav-link">Скорость</a>
+                            <a href="whois" class="nav-link">Адреса</a>
                             <a href="metadata" class="nav-link">Метаданные</a>
-                            <a href="whois" class="nav-link">Whois</a>
+                            <a href="weather" class="nav-link">Погода</a>
                             <a href="generator" class="nav-link">Генератор</a>
-                            <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                            <a href="ascii" class="nav-link active" aria-current="page">Символы</a>
                         </div>
                         <div class="nav-more-body-section">
                             <div class="nav-more-grid">
-                                <a href="weather" class="nav-link">Погода</a>
                                 <a href="fingerprint" class="nav-link">Отпечаток</a>
+                                <a href="speedtest" class="nav-link">Скорость</a>
+                                <a href="whois" class="nav-link">Адреса</a>
                                 <a href="metadata" class="nav-link">Метаданные</a>
-                                <a href="whois" class="nav-link">Whois</a>
+                                <a href="weather" class="nav-link">Погода</a>
                                 <a href="generator" class="nav-link">Генератор</a>
-                                <a href="ascii" class="nav-link active" aria-current="page">ASCII</a>
+                                <a href="ascii" class="nav-link active" aria-current="page">Символы</a>
                             </div>
                         </div>
                     </div>
@@ -112,7 +114,7 @@
                     <button class="ascii-btn" id="reset">Сбросить всё</button>
                 </div>
                 <div class="choices"><button type="button" class="ascii-btn" data-source="image">Изображение</button><button type="button" class="ascii-btn" data-source="text">Текст</button></div>
-                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">ASCII</button><button type="button" class="ascii-btn" data-mode="braille">Брайль</button></div>
+                <div class="choices"><button type="button" class="ascii-btn" data-mode="ascii">Символы</button><button type="button" class="ascii-btn" data-mode="braille">Брайль</button></div>
                 <div class="options-scroll">
                     <div id="image-panel">
                         <h2>Изображение</h2>
@@ -136,7 +138,7 @@
                     <h2>Стили</h2>
                     <div class="choices"><button type="button" class="ascii-btn" data-style="classic">Классика</button><button type="button" class="ascii-btn" data-style="matrix">Матрица</button><button type="button" class="ascii-btn" data-style="amber">Янтарный</button><button type="button" class="ascii-btn" data-style="dots">Чёткий Брайль</button><button type="button" class="ascii-btn" data-style="color">Цветной с деталями</button></div>
                     <label>Ширина <span><output>120</output> зн.</span><input id="width" type="range" min="16" max="300" value="120"></label>
-                    <label>Размер шрифта <span><output>8</output> px</span><input id="size" type="range" min="4" max="20" value="8"></label>
+                    <label>Размер шрифта <span><output>8</output> пикс.</span><input id="size" type="range" min="4" max="20" value="8"></label>
                     <label>Яркость <span><output>0</output> </span><input id="brightness" type="range" min="-100" max="100" value="0"></label>
                     <label>Контрастность <span><output>0</output> </span><input id="contrast" type="range" min="-100" max="100" value="0"></label>
                     <label><input type="checkbox" id="invert"> Инверсия</label>
