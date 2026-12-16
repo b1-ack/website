@@ -283,20 +283,23 @@ function _wdF(idx) {
 }
 
 const wmoIcons = {
-    0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
-    45: '🌫️', 48: '🌫️',
-    51: '💧', 53: '💧', 55: '💧',
-    56: '💧', 57: '💧',
-    61: '🌧️', 63: '🌧️', 65: '🌧️',
-    66: '🌧️', 67: '🌧️',
-    71: '🌨️', 73: '🌨️', 75: '🌨️',
-    77: '🌨️',
-    80: '🌧️', 81: '🌧️', 82: '🌧️',
-    85: '🌨️', 86: '🌨️',
-    95: '⛈️', 96: '⛈️', 99: '⛈️'
+    0: 'sun', 1: 'mostly-sunny', 2: 'partly-cloudy', 3: 'cloud',
+    45: 'fog', 48: 'fog',
+    51: 'drizzle', 53: 'drizzle', 55: 'drizzle',
+    56: 'drizzle', 57: 'drizzle',
+    61: 'rain', 63: 'rain', 65: 'rain',
+    66: 'rain', 67: 'rain',
+    71: 'snow', 73: 'snow', 75: 'snow',
+    77: 'snow',
+    80: 'rain', 81: 'rain', 82: 'rain',
+    85: 'snow', 86: 'snow',
+    95: 'storm', 96: 'storm', 99: 'storm'
 };
 
-function wmoIcon(code) { return wmoIcons[code] || '☁️'; }
+function wmoIcon(code) {
+    const name = wmoIcons[code] || 'cloud';
+    return '<img class="weather-symbol" src="../img/icons/' + name + '.svg" alt="' + wmoDescText(code) + '">';
+}
 function wmoDescText(code) { return _w(code); }
 
 function windDir(deg) {
@@ -428,6 +431,9 @@ function renderWeather(data, cityName, lat, lon) {
             '</div>';
     }
 
+    const forecastMin = Math.min(...d.temperature_2m_min.filter(Number.isFinite));
+    const forecastMax = Math.max(...d.temperature_2m_max.filter(Number.isFinite));
+    const span = forecastMax - forecastMin;
     let dailyHtml = '';
     const todayName = _wdF(now.getDay());
     for (let i = 0; i < d.time.length; i++) {
@@ -439,16 +445,17 @@ function renderWeather(data, cityName, lat, lon) {
         const low = d.temperature_2m_min[i];
         const dCode = d.weather_code[i];
         const dRain = d.precipitation_probability_max ? d.precipitation_probability_max[i] : 0;
-        const minTRaw = Math.min(...d.temperature_2m_min);
-        const maxTRaw = Math.max(...d.temperature_2m_max);
-        const minT = convertTemp(minTRaw);
-        const maxT = convertTemp(maxTRaw);
-        const barWidth = ((convertTemp(high) - convertTemp(low)) / (maxT - minT || 1)) * 100;
+        const hasRange = Number.isFinite(low) && Number.isFinite(high);
+        const start = span && hasRange ? (low - forecastMin) / span * 100 : 50;
+        const end = span && hasRange ? (high - forecastMin) / span * 100 : 50;
+        const bar = hasRange
+            ? '<div class="wdaily-bar" style="left:' + start + '%;right:' + (100 - end) + '%"></div>'
+            : '';
         dailyHtml += '<div class="wdaily-item">' +
             '<div class="wdaily-name' + (isToday ? ' today' : '') + '">' + shortName + '</div>' +
             '<div class="wdaily-icon">' + wmoIcon(dCode) + '</div>' +
             '<div class="wdaily-temps"><span class="wdaily-low">' + convertTemp(low) + tempUnit() + '</span></div>' +
-            '<div class="wdaily-bar-wrap"><div class="wdaily-bar" style="width:' + Math.max(barWidth, 4) + '%"></div></div>' +
+            '<div class="wdaily-bar-wrap" aria-hidden="true">' + bar + '</div>' +
             '<div class="wdaily-temps"><span class="wdaily-high">' + convertTemp(high) + tempUnit() + '</span></div>' +
             (dRain !== undefined ? '<div class="wdaily-rain">' + dRain + '%</div>' : '') +
             '</div>';
@@ -578,7 +585,7 @@ function fetchWeather(lat, lon, name, save) {
         })
         .catch(function() {
             showContent();
-            document.getElementById('wcontent').innerHTML = '<div class="wloading"><div style="font-size:2rem;margin-bottom:12px;">❌</div><div>' + _('error') + '</div></div>';
+            document.getElementById('wcontent').innerHTML = '<div class="wloading"><div style="font-size:2rem;margin-bottom:12px;"><img class="weather-symbol" src="../img/icons/error.svg" alt=""></div><div>' + _('error') + '</div></div>';
         });
 }
 

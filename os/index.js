@@ -555,7 +555,7 @@ async function loadGitHubIssues() {
         if (!Array.isArray(data) || data.length === 0) {
             container.innerHTML = `
                 <div class="no-issues">
-                    <p>🎉 ${langNoIssues()}</p>
+                    <p><img src="https://b1ack.net/img/icons/success.svg" width="18" height="18" alt="" style="vertical-align:middle;pointer-events:none"> ${langNoIssues()}</p>
                 </div>`;
             return;
         }
@@ -628,7 +628,7 @@ async function loadGitHubIssues() {
         if (container) {
             container.innerHTML = `
                 <div class="no-issues">
-                    <p>❌ ${langLoadError()}</p>
+                    <p><img src="https://b1ack.net/img/icons/error.svg" width="18" height="18" alt="" style="vertical-align:middle;pointer-events:none"> ${langLoadError()}</p>
                 </div>`;
         }
     }

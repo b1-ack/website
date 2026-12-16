@@ -316,6 +316,7 @@ footer img:hover { opacity: 1; }
 .wcurrent-temp-group { display: flex; align-items: flex-start; gap: 4px; }
 .wcurrent-temp { font-size: 4.5rem; font-weight: 100; line-height: 1; }
 .wcurrent-temp-unit { font-size: 1.8rem; font-weight: 300; opacity: 0.4; margin-top: 8px; }
+.weather-symbol { width: 1em; height: 1em; vertical-align: middle; }
 .wcurrent-icon { font-size: 3rem; }
 .wcurrent-condition { font-size: 1.1rem; margin-top: 2px; }
 .wcurrent-feels { font-size: 0.9rem; opacity: 0.5; margin-top: 2px; }
@@ -341,7 +342,6 @@ footer img:hover { opacity: 1; }
 .whourly-scroll {
     overflow-x: auto; display: flex; gap: 10px; padding: 4px 0 8px 0;
     scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
-    scrollbar-width: auto;
 }
 .whourly-scroll::-webkit-scrollbar { height: 8px; }
 .whourly-scroll::-webkit-scrollbar-track { background: transparent; }
@@ -349,7 +349,14 @@ footer img:hover { opacity: 1; }
     background: var(--accent-color); border-radius: 4px;
     border: 2px solid transparent; background-clip: content-box;
 }
-.whourly-scroll::-webkit-scrollbar-thumb:hover { background: var(--accent-hover); }
+.whourly-scroll::-webkit-scrollbar-thumb:hover { background-color: var(--accent-hover); }
+@supports not selector(::-webkit-scrollbar) {
+    .whourly-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent-color) transparent;
+    }
+    .whourly-scroll:hover { scrollbar-color: var(--accent-hover) transparent; }
+}
 .whourly-btn {
     position: absolute; top: 50%; transform: translateY(-50%);
     width: 36px; height: 36px; border-radius: 50%;
@@ -394,10 +401,21 @@ footer img:hover { opacity: 1; }
 .wdaily-item .wdaily-temps:nth-child(5) { justify-content: flex-end; }
 .wdaily-high { font-weight: 600; }
 .wdaily-low { opacity: 0.4; }
-.wdaily-bar-wrap { flex: 1; max-width: 120px; display: flex; align-items: center; }
-.wdaily-bar {
-    height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--blue), var(--orange));
+.wdaily-bar-wrap {
     position: relative;
+    flex: 1;
+    max-width: 120px;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--accent-hover);
+    overflow: hidden;
+}
+.wdaily-bar {
+    position: absolute;
+    inset-block: 0;
+    margin-inline: -2px;
+    border-radius: inherit;
+    background: linear-gradient(to right, var(--blue), var(--orange));
 }
 .wdaily-rain { font-size: 0.8rem; opacity: 0.5; width: 36px; text-align: right; }
 
@@ -423,7 +441,7 @@ footer img:hover { opacity: 1; }
 .wdaily-header-rain { width: 36px; text-align: right; flex-shrink: 0; }
 
 @media (max-width: 767px) {
-    .wdaily-header-bar, .wdaily-header-rain { display: none; }
+    .wdaily-header-bar { display: none; }
 }
 
 .wdetails-grid { display: flex; flex-wrap: nowrap; gap: 10px; }
@@ -526,8 +544,11 @@ footer img:hover { opacity: 1; }
     .wcurrent-stat-val { font-size: 1rem; }
     .wdetails-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
     .whourly-item { min-width: 68px; padding: 12px 8px; }
-    .wdaily-item { padding: 12px 14px; }
-    .wdaily-bar-wrap { display: none; }
+    .wdaily-item, .wdaily-header { gap: 6px; padding-inline: 10px; font-size: 0.75rem; }
+    .wdaily-item { padding-block: 12px; flex-wrap: wrap; row-gap: 10px; }
+    .wdaily-item .wdaily-temps, .wdaily-name { font-size: 0.8rem; }
+    .wdaily-icon, .wdaily-header-icon { width: 26px; }
+    .wdaily-bar-wrap { order: 1; flex: 0 0 100%; max-width: none; }
     .wunits-label { display: none; }
     #weather-map { height: 250px; }
 }
