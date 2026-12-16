@@ -433,10 +433,14 @@
 
     <div id="issueModal" class="modal">
         <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <h2>Poser une question</h2>
-            
-            <form id="issueForm">
+            <button type="button" class="close-modal" aria-label="Fermer">&times;</button>
+            <div id="captchaStep">
+                <h2>Vérification</h2>
+                <div id="captchaContainer"></div>
+                <button type="button" id="captchaRetry" hidden>Réessayer</button>
+            </div>
+            <form id="issueForm" hidden>
+                <h2>Poser une question</h2>
                 <div class="form-group">
                     <label class="form-label">Titre :</label>
                     <input type="text" class="form-input" id="issueTitle">
@@ -513,6 +517,7 @@
         <button class="cookie-btn" onclick="acceptCookies()">Accepter</button>
     </div>
 
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script src="index.js"></script>
 </body>
 </html>

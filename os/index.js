@@ -37,7 +37,7 @@ function initApp() {
     const askQuestionBtn = document.getElementById('askQuestionBtn');
     const issueModal = document.getElementById('issueModal');
     const successModal = document.getElementById('successModal');
-    const closeModal = document.querySelector('.close-modal');
+    const closeModal = issueModal?.querySelector('.close-modal');
     const issueForm = document.getElementById('issueForm');
     const labelOptions = document.querySelectorAll('.label-option');
     const toolbarBtns = document.querySelectorAll('.toolbar-btn');
@@ -189,23 +189,80 @@ function initApp() {
         });
     });
 
-    if (askQuestionBtn && issueModal) {
-        askQuestionBtn.addEventListener('click', function() {
-            issueModal.style.display = 'block';
-        });
+    const captchaStep = document.getElementById('captchaStep');
+    const captchaContainer = document.getElementById('captchaContainer');
+    const captchaRetry = document.getElementById('captchaRetry');
+    let captchaToken = '';
+    let widgetId;
+    let attempt = 0;
+
+    function clearCaptcha() {
+        attempt++;
+        captchaToken = '';
+        issueForm.hidden = true;
+        captchaStep.hidden = false;
+        captchaRetry.hidden = true;
+        if (widgetId != null) window.turnstile.remove(widgetId);
+        widgetId = undefined;
+        captchaContainer.replaceChildren();
     }
 
-    if (closeModal && issueModal) {
-        closeModal.addEventListener('click', function() {
-            issueModal.style.display = 'none';
-        });
+    function closeIssue() {
+        issueModal.style.display = 'none';
+        if (!captchaToken) clearCaptcha();
     }
 
-    if (issueModal && successModal) {
-        window.addEventListener('click', function(event) {
-            if (event.target === issueModal) {
-                issueModal.style.display = 'none';
+    async function startCaptcha() {
+        clearCaptcha();
+        const current = attempt;
+        const retry = () => {
+            if (current !== attempt) return;
+            clearCaptcha();
+            captchaRetry.hidden = false;
+        };
+        try {
+            const response = await fetch('./site-key.json', { signal: AbortSignal.timeout(10000) });
+            if (!response.ok) throw new Error('site-key.json: ' + response.status);
+            const { siteKey } = await response.json();
+            if (!siteKey?.trim()) throw new Error('Missing Turnstile site key');
+            for (let i = 0; !window.turnstile && i < 50; i++) {
+                if (current !== attempt) return;
+                await new Promise(resolve => setTimeout(resolve, 200));
             }
+            if (current !== attempt) return;
+            widgetId = window.turnstile.render(captchaContainer, {
+                sitekey: siteKey.trim(),
+                size: captchaContainer.clientWidth < 300 ? 'compact' : 'normal',
+                theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+                callback(token) {
+                    if (current !== attempt || !token) return;
+                    captchaToken = token;
+                    captchaStep.hidden = true;
+                    issueForm.hidden = false;
+                    if (window.matchMedia('(pointer: fine)').matches) {
+                        document.getElementById('issueTitle').focus();
+                    }
+                },
+                'expired-callback': retry,
+                'timeout-callback': retry,
+                'error-callback': retry
+            });
+        } catch (error) {
+            console.error('Turnstile:', error);
+            retry();
+        }
+    }
+
+    closeModal?.addEventListener('click', closeIssue);
+
+    if (askQuestionBtn && issueModal && issueForm && captchaStep) {
+        askQuestionBtn.addEventListener('click', () => {
+            issueModal.style.display = 'flex';
+            if (!captchaToken) startCaptcha();
+        });
+        captchaRetry.addEventListener('click', startCaptcha);
+        window.addEventListener('click', function(event) {
+            if (event.target === issueModal) closeIssue();
             if (event.target === successModal) {
                 successModal.style.display = 'none';
             }
@@ -280,10 +337,16 @@ function initApp() {
                 return;
             }
             
+            if (!captchaToken) {
+                alert(langCaptchaError());
+                return;
+            }
+
+            const submittedAttempt = attempt;
             submitBtn.disabled = true;
             submitBtn.innerHTML = langCreating();
             
-            fetch('https://api.b1ack.net/', {
+            fetch('https://api.b1ack.net/issue', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -291,13 +354,15 @@ function initApp() {
                 body: JSON.stringify({
                     title: title,
                     body: description,
-                    labels: selectedLabels.length > 0 ? selectedLabels : ['question']
+                    labels: selectedLabels.length > 0 ? selectedLabels : ['question'],
+                    cfToken: captchaToken
                 })
             })
             .then(response => response.json())
             .then(data => {
                 if (data.html_url) {
-                    issueModal.style.display = 'none';
+                    captchaToken = '';
+                    closeIssue();
                     successModal.style.display = 'block';
                     issueForm.reset();
                     selectedLabels = [];
@@ -308,13 +373,17 @@ function initApp() {
                         successModal.style.display = 'none';
                     }, 2000);
                 } else {
-                    throw new Error(data.message || langIssueError());
+                    throw new Error(data.error || data.message || langIssueError());
                 }
             })
             .catch(error => {
                 alert(langCreateError() + error.message);
             })
             .finally(() => {
+                if (submittedAttempt === attempt) {
+                    if (issueModal.style.display === 'none') clearCaptcha();
+                    else startCaptcha();
+                }
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = langCreateBtn();
             });
@@ -563,6 +632,17 @@ async function loadGitHubIssues() {
                 </div>`;
         }
     }
+}
+
+function langCaptchaError() {
+    const msgs = {
+        'ru': 'Пожалуйста, пройдите проверку капчи',
+        'en': 'Please complete the captcha',
+        'de': 'Bitte lösen Sie das Captcha',
+        'fr': 'Veuillez compléter le captcha',
+        'ge': 'გთხოვთ გაიაროთ კაპჩა'
+    };
+    return msgs[currentLang] || msgs['en'];
 }
 
 function langSubmitError() {

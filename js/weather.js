@@ -444,7 +444,7 @@ function renderWeather(data, cityName, lat, lon) {
         const minT = convertTemp(minTRaw);
         const maxT = convertTemp(maxTRaw);
         const barWidth = ((convertTemp(high) - convertTemp(low)) / (maxT - minT || 1)) * 100;
-        dailyHtml += '<div class="wdaily-item wanimate" style="animation-delay:' + (i * 0.05) + 's">' +
+        dailyHtml += '<div class="wdaily-item">' +
             '<div class="wdaily-name' + (isToday ? ' today' : '') + '">' + shortName + '</div>' +
             '<div class="wdaily-icon">' + wmoIcon(dCode) + '</div>' +
             '<div class="wdaily-temps"><span class="wdaily-low">' + convertTemp(low) + tempUnit() + '</span></div>' +
@@ -484,7 +484,7 @@ function renderWeather(data, cityName, lat, lon) {
     }
 
     wc.innerHTML =
-        '<div class="weather-card wcurrent wanimate">' +
+        '<div class="weather-card wcurrent">' +
         '<div class="wcurrent-location">' + _('current') + '</div>' +
         '<div class="wcurrent-city">' + cityName + '</div>' +
         '<div class="wcurrent-main">' +
@@ -502,7 +502,7 @@ function renderWeather(data, cityName, lat, lon) {
         (d.precipitation_probability_max ? '<div class="wcurrent-stat"><div class="wcurrent-stat-val">' + d.precipitation_probability_max[0] + '<span style="font-size:0.7rem;opacity:0.5;">%</span></div><div class="wcurrent-stat-label">' + _('precip') + '</div></div>' : '') +
         '</div>' +
         '</div>' +
-        '<div class="wsection wanimate" style="animation-delay:0.1s">' +
+        '<div class="wsection">' +
         '<div class="wsection-title">' + _('hourly') + '</div>' +
         '<div class="whourly-wrap">' +
         '<button class="whourly-btn whourly-btn-prev" aria-label="' + _('prev') + '"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button>' +
@@ -510,7 +510,7 @@ function renderWeather(data, cityName, lat, lon) {
         '<button class="whourly-btn whourly-btn-next" aria-label="' + _('next') + '"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>' +
         '</div>' +
         '</div>' +
-        '<div class="wsection wanimate" style="animation-delay:0.15s">' +
+        '<div class="wsection">' +
         '<div class="wsection-title">' + _('daily') + '</div>' +
         '<div class="wdaily-header">' +
         '<span class="wdaily-header-name">' + _('day') + '</span>' +
@@ -522,7 +522,7 @@ function renderWeather(data, cityName, lat, lon) {
         '</div>' +
         '<div class="wdaily-grid">' + dailyHtml + '</div>' +
         '</div>' +
-        '<div class="wsection wanimate" style="animation-delay:0.2s">' +
+        '<div class="wsection">' +
         '<div class="wsection-title">' + _('details') + '</div>' +
         '<div class="wdetails-grid">' + detailsHtml + '</div>' +
         '</div>';

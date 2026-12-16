@@ -16,6 +16,16 @@ function getPageName() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const container = document.querySelector('.donate-container');
+    const card = container.querySelector('.donate-card');
+    const frame = card.querySelector('iframe');
+    // Keep the full Ko-fi form visible when the viewport or browser zoom changes.
+    new ResizeObserver(([entry]) => {
+        const { width, height } = entry.contentRect;
+        const scale = Math.min(1, height / frame.offsetHeight, width / frame.offsetWidth);
+        card.style.setProperty('--donate-scale', scale);
+    }).observe(container);
+
     const themeToggle = document.getElementById('theme-toggle');
     const menuToggle = document.getElementById('menu-toggle');
     const nav = document.getElementById('nav');

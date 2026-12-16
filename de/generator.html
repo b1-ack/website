@@ -103,7 +103,11 @@
                             <span>Passwort</span>
                         </div>
                         <div class="password-options">
-                            <input type="number" class="password-length" id="password-length" value="16" min="4" max="128" title="Länge">
+                            <div class="length-control">
+                                <input type="number" class="password-length" id="password-length" value="16" min="4" max="128" title="Länge">
+                                <button type="button" class="length-up" aria-controls="password-length" aria-label="Länge erhöhen"></button>
+                                <button type="button" class="length-down" aria-controls="password-length" aria-label="Länge verringern"></button>
+                            </div>
                             <button class="password-btn active" id="password-uppercase" onclick="togglePasswordOption('uppercase')" title="A-Z">A-Z</button>
                             <button class="password-btn active" id="password-lowercase" onclick="togglePasswordOption('lowercase')" title="a-z">a-z</button>
                             <button class="password-btn active" id="password-digits" onclick="togglePasswordOption('digits')" title="0-9">0-9</button>
@@ -141,7 +145,11 @@
                             <span>Benutzername</span>
                         </div>
                         <div class="username-options">
-                            <input type="number" class="password-length" id="username-length" value="10" min="4" max="32" title="Länge">
+                            <div class="length-control">
+                                <input type="number" class="password-length" id="username-length" value="10" min="4" max="32" title="Länge">
+                                <button type="button" class="length-up" aria-controls="username-length" aria-label="Länge erhöhen"></button>
+                                <button type="button" class="length-down" aria-controls="username-length" aria-label="Länge verringern"></button>
+                            </div>
                             <button class="password-btn" id="username-numbers" onclick="toggleUsernameNumbers()" title="0-9">123</button>
                         </div>
                     </div>
@@ -228,9 +236,9 @@
                             <span>Bankkarte</span>
                         </div>
                         <div class="gender-toggle">
-                            <button class="gender-btn active" id="card-visa" onclick="setCardType('Visa')" title="Visa">Visa</button>
-                            <button class="gender-btn" id="card-mastercard" onclick="setCardType('MasterCard')" title="MasterCard">MC</button>
-                            <button class="gender-btn" id="card-paypal" onclick="setCardType('PayPal')" title="PayPal">PP</button>
+                            <button type="button" class="payment-btn" id="card-visa" onclick="setCardType('Visa')" title="Visa" aria-pressed="true"><img src="../img/icons/visa.svg" alt="Visa"></button>
+                            <button type="button" class="payment-btn" id="card-mastercard" onclick="setCardType('MasterCard')" title="MasterCard" aria-pressed="false"><img src="../img/icons/mastercard.svg" alt="MasterCard"></button>
+                            <button type="button" class="payment-btn" id="card-paypal" onclick="setCardType('PayPal')" title="PayPal" aria-pressed="false"><img src="../img/icons/paypal.svg" alt="PayPal"></button>
                         </div>
                     </div>
                     <div class="result-container">

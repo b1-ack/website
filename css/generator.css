@@ -14,8 +14,6 @@
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-    --primary-color: #1a1a1a;
-    --btn-text-color: #ffffff;
 }
 [data-theme="light"] {
     --bg-color: #fafafa;
@@ -32,8 +30,6 @@
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    --primary-color: #e8e8e8;
-    --btn-text-color: #000000;
 }
 * {
     margin: 0;
@@ -131,7 +127,7 @@ header {
     font-weight: 500;
     text-align: center;
     font-size: 0.95rem;
-    border: 1px solid transparent;
+    border: none;
 }
 .nav-link:hover {
     background: var(--accent-color);
@@ -178,7 +174,7 @@ header {
     left: 50%;
     transform: translateX(-50%) translateY(-8px) scale(0.95);
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
+    border: none;
     border-radius: 12px;
     padding: 6px;
     min-width: 180px;
@@ -241,7 +237,7 @@ header {
     height: 36px;
     border-radius: 50%;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     color: var(--text-color);
     cursor: pointer;
     display: flex;
@@ -316,7 +312,7 @@ header {
     height: 36px;
     border-radius: 50%;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -395,17 +391,8 @@ h1 {
     background: var(--card-bg);
     border-radius: 16px;
     padding: 24px;
-    border: 1px solid var(--border-color);
     box-shadow: var(--shadow-md);
     transition: var(--transition);
-}
-.card:hover {
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-2px);
-    border-color: rgba(255, 255, 255, 0.12);
-}
-[data-theme="light"] .card:hover {
-    border-color: rgba(0, 0, 0, 0.12);
 }
 .card-header {
     display: flex;
@@ -439,7 +426,6 @@ h1 {
     font-size: 1rem;
     padding: 16px;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
     border-radius: 10px;
     color: var(--text-color);
     word-break: break-all;
@@ -454,7 +440,7 @@ h1 {
     width: 32px;
     height: 32px;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -464,12 +450,15 @@ h1 {
     color: var(--text-color);
     z-index: 10;
 }
-.copy-btn:hover {
+.copy-btn:hover,
+.option-checkbox:hover,
+.gender-btn:hover,
+.password-btn:hover,
+.username-btn:hover {
     background: var(--accent-hover);
 }
 .copy-btn.copied {
     background: var(--success-color);
-    border-color: var(--success-color);
     color: white;
 }
 .copy-btn.copied::after {
@@ -509,30 +498,18 @@ h1 {
 .generate-btn {
     width: 100%;
     padding: 14px 24px;
-    background-color: var(--primary-color);
-    color: white;
-    border: 1px solid var(--border-color);
+    background: var(--accent-color);
+    color: var(--text-color);
+    border: none;
     border-radius: 12px;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     transition: var(--transition);
-    box-shadow: var(--shadow-sm);
     text-align: center;
 }
 .generate-btn:hover {
-    background-color: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
-}
-[data-theme="light"] .generate-btn {
-    background-color: var(--primary-color);
-    color: var(--btn-text-color, #000000);
-}
-[data-theme="light"] .generate-btn:hover {
-    background-color: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    background: var(--accent-hover);
 }
 .options {
     margin-top: 16px;
@@ -563,17 +540,13 @@ h1 {
     cursor: pointer;
     padding: 6px 12px;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     border-radius: 8px;
     font-size: 0.85rem;
     transition: var(--transition);
 }
-.option-checkbox:hover {
-    background: var(--accent-hover);
-}
 .option-checkbox.active {
     background: var(--success-color);
-    border-color: var(--success-color);
     color: white;
 }
 .option-checkbox input {
@@ -617,9 +590,9 @@ h1 {
 .gender-btn {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: 8px;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     color: var(--text-color);
     cursor: pointer;
     display: flex;
@@ -627,12 +600,8 @@ h1 {
     justify-content: center;
     transition: var(--transition);
 }
-.gender-btn:hover {
-    background: var(--accent-hover);
-}
 .gender-btn.active {
     background: var(--success-color);
-    border-color: var(--success-color);
     color: white;
 }
 
@@ -648,25 +617,83 @@ h1 {
     gap: 6px;
     align-items: center;
 }
-.password-length {
-    width: 60px;
-    padding: 6px 8px;
+.length-control {
+    display: grid;
+    grid-template-columns: 40px 24px;
+    grid-template-rows: repeat(2, 17px);
     background: var(--accent-color);
     border: 1px solid var(--border-color);
     border-radius: 8px;
+    overflow: hidden;
+}
+.length-control:focus-within {
+    border-color: var(--success-color);
+}
+.length-control input {
+    grid-row: span 2;
+    min-width: 0;
+    appearance: textfield;
+    background: transparent;
+    border: none;
+    outline: none;
     color: var(--text-color);
     font-size: 0.85rem;
     text-align: center;
 }
-.password-length:focus {
-    outline: none;
-    border-color: var(--success-color);
+.length-control input::-webkit-inner-spin-button,
+.length-control input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+.length-control button {
+    display: grid;
+    place-items: center;
+    color: var(--text-color);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.length-control button:hover,
+.length-control button:focus-visible {
+    background: var(--accent-hover);
+    outline-offset: -2px;
+}
+.length-control button::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+}
+.length-up::before { transform: translateY(1px) rotate(-45deg); }
+.length-down::before { transform: translateY(-1px) rotate(135deg); }
+
+.payment-btn {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 36px;
+    background: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.payment-btn img {
+    width: 32px;
+    height: 20px;
+    object-fit: contain;
+}
+.payment-btn:hover { background: #eef2f5; }
+.payment-btn[aria-pressed="true"] {
+    background: #a7f3d0;
 }
 .password-btn {
     padding: 6px 10px;
     border-radius: 8px;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     color: var(--text-color);
     cursor: pointer;
     display: flex;
@@ -676,12 +703,8 @@ h1 {
     font-weight: 600;
     transition: var(--transition);
 }
-.password-btn:hover {
-    background: var(--accent-hover);
-}
 .password-btn.active {
     background: var(--success-color);
-    border-color: var(--success-color);
     color: white;
 }
 .username-options {
@@ -689,26 +712,12 @@ h1 {
     gap: 8px;
     align-items: center;
 }
-.username-length {
-    width: 60px;
-    padding: 6px 8px;
-    background: var(--accent-color);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    color: var(--text-color);
-    font-size: 0.85rem;
-    text-align: center;
-}
-.username-length:focus {
-    outline: none;
-    border-color: var(--success-color);
-}
 .username-btn {
     width: 36px;
     height: 36px;
     border-radius: 8px;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     color: var(--text-color);
     cursor: pointer;
     display: flex;
@@ -718,12 +727,8 @@ h1 {
     font-weight: 600;
     transition: var(--transition);
 }
-.username-btn:hover {
-    background: var(--accent-hover);
-}
 .username-btn.active {
     background: var(--success-color);
-    border-color: var(--success-color);
     color: white;
 }
 .username-options .option-select {
@@ -830,10 +835,6 @@ footer img:hover {
         flex-wrap: wrap;
         justify-content: flex-start;
     }
-    .password-length,
-    .username-length {
-        width: 50px;
-    }
     .password-btn,
     .username-btn,
     .gender-btn {
@@ -856,7 +857,6 @@ footer img:hover {
     right: 32px;
     max-width: 420px;
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
     border-radius: 20px;
     padding: 28px;
     z-index: 1000;
@@ -882,11 +882,6 @@ footer img:hover {
     height: 8px;
     border-radius: 50%;
     background: var(--text-color);
-    animation: pulse 2s infinite;
-}
-@keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(1.1); }
 }
 .cookie-consent p {
     font-size: 0.95rem;
@@ -907,11 +902,7 @@ footer img:hover {
     font-size: 1rem;
     box-shadow: var(--shadow-md);
 }
-.cookie-btn:hover {
-    opacity: 0.95;
-    transform: scale(1.02);
-    box-shadow: var(--shadow-lg);
-}
+.cookie-btn:hover { opacity: 0.9; }
 @media (max-width: 500px) {
     .cookie-consent {
         left: 20px;
@@ -932,12 +923,6 @@ footer img:hover {
     .username-btn {
         padding: 4px 6px;
         font-size: 0.7rem;
-    }
-    .password-length,
-    .username-length {
-        width: 45px;
-        padding: 4px 6px;
-        font-size: 0.8rem;
     }
     .gender-btn {
         width: 32px;
@@ -983,7 +968,7 @@ footer img:hover {
         height: 36px;
         border-radius: 10px;
         background: var(--accent-color);
-        border: 1px solid var(--border-color);
+        border: none;
         color: var(--text-color);
         cursor: pointer;
         transition: var(--transition);
@@ -1007,7 +992,7 @@ footer img:hover {
         top: 4px;
         transform: translateY(-10px) scale(0.97);
         background: var(--card-bg);
-        border: 1px solid var(--border-color);
+        border: none;
         border-radius: 16px;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.37);
         z-index: 2;
@@ -1049,7 +1034,7 @@ footer img:hover {
         white-space: nowrap;
         color: var(--text-color);
         text-decoration: none;
-        border: 1px solid transparent;
+        border: none;
     }
     .nav-more-grid .nav-link:hover {
         background: var(--accent-hover);

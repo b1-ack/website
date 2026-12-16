@@ -433,10 +433,14 @@
 
     <div id="issueModal" class="modal">
         <div class="modal-content">
-            <span class="close-modal">&times;</span>
-            <h2>დასვით შეკითხვა</h2>
-            
-            <form id="issueForm">
+            <button type="button" class="close-modal" aria-label="დახურვა">&times;</button>
+            <div id="captchaStep">
+                <h2>შემოწმება</h2>
+                <div id="captchaContainer"></div>
+                <button type="button" id="captchaRetry" hidden>ხელახლა ცდა</button>
+            </div>
+            <form id="issueForm" hidden>
+                <h2>დასვით შეკითხვა</h2>
                 <div class="form-group">
                     <label class="form-label">სათაური:</label>
                     <input type="text" class="form-input" id="issueTitle">
@@ -513,6 +517,7 @@
         <button class="cookie-btn" onclick="acceptCookies()">მიღება</button>
     </div>
 
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script src="index.js"></script>
 </body>
 </html>

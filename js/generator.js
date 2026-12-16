@@ -156,10 +156,19 @@ document.addEventListener('DOMContentLoaded', () => {
     generateDOB();
     generateCard();
 
-    const pl = document.getElementById('password-length');
-    if (pl) pl.addEventListener('input', generatePassword);
-    const ul = document.getElementById('username-length');
-    if (ul) ul.addEventListener('input', generateUsername);
+    document.querySelectorAll('.length-control').forEach(control => {
+        const input = control.querySelector('input');
+        const generate = input.id === 'password-length' ? generatePassword : generateUsername;
+        input.addEventListener('input', generate);
+        control.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', () => {
+                const previous = input.value;
+                if (button.classList.contains('length-up')) input.stepUp();
+                else input.stepDown();
+                if (input.value !== previous) input.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        });
+    });
 });
 
 function setTheme(theme) {
@@ -280,7 +289,7 @@ function setCardType(type) {
     currentCardType = type;
     ['visa', 'mastercard', 'paypal'].forEach(id => {
         const el = document.getElementById('card-' + id);
-        if (el) el.classList.toggle('active', (id === 'visa' && type === 'Visa') || (id === 'mastercard' && type === 'MasterCard') || (id === 'paypal' && type === 'PayPal'));
+        if (el) el.setAttribute('aria-pressed', id === type.toLowerCase());
     });
     generateCard();
 }

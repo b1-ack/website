@@ -60,6 +60,292 @@ function handleTrace(request, headers) {
   });
 }
 
+function parseWhoisTarget(value) {
+  try {
+    const input = decodeURIComponent(value).trim()
+      .replace(/^(?:[a-z][a-z0-9+.-]*:)?\/\//i, '')
+      .split(/[/?#]/, 1)[0];
+    if (!input || /[\s\x00-\x1f\x7f@%\\]/.test(input)) return null;
+
+    const bareIPv6 = !input.startsWith('[') && input.split(':').length > 2;
+    const host = bareIPv6 ? '[' + input + ']' : input;
+    const hostname = new URL('https://' + host).hostname;
+    if (hostname.startsWith('[')) return ['ip', hostname.slice(1, -1)];
+
+    const name = hostname.replace(/\.$/, '');
+    if (/^[\d.]+$/.test(name)) {
+      const original = input.replace(/:\d+$/, '').replace(/\.$/, '');
+      return name === original ? ['ip', name] : null;
+    }
+    const labels = name.split('.');
+    if (name.length > 253 || labels.length < 2 ||
+        !labels.every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label))) {
+      return null;
+    }
+    return ['domain', name];
+  } catch {
+    return null;
+  }
+}
+
+function formatWhois(data, type, name) {
+  const lines = [];
+  function add(label, value) {
+    if (value) lines.push(label + ': ' + String(value).replace(/[\r\n]+/g, ' '));
+  }
+
+  if (type === 'domain') {
+    add('Domain Name', data.ldhName || name);
+    add('Unicode Name', data.unicodeName);
+    add('Registry Domain ID', data.handle);
+    add('WHOIS Server', data.port43);
+    for (const ns of data.nameservers || []) {
+      add('Name Server', ns.ldhName || ns.unicodeName);
+      for (const addresses of Object.values(ns.ipAddresses || {})) {
+        for (const address of addresses) add('Name Server IP', address);
+      }
+    }
+    if (typeof data.secureDNS?.delegationSigned === 'boolean') {
+      add('DNSSEC', data.secureDNS.delegationSigned ? 'signedDelegation' : 'unsigned');
+    }
+  } else {
+    add('IP', name);
+    if (data.startAddress && data.endAddress) add('NetRange', data.startAddress + ' - ' + data.endAddress);
+    for (const block of data.cidr0_cidrs || []) {
+      add('CIDR', (block.v4prefix || block.v6prefix) + '/' + block.length);
+    }
+    add('IP Version', data.ipVersion);
+    add('NetName', data.name);
+    add('NetHandle', data.handle);
+    add('Parent', data.parentHandle);
+    add('NetType', data.type);
+    add('Country', data.country);
+  }
+
+  for (const status of data.status || []) add('Status', status);
+  const dates = new Map([
+    ['registration', 'Creation Date'],
+    ['last changed', 'Updated Date'],
+    ['expiration', 'Registry Expiry Date'],
+  ]);
+  for (const event of data.events || []) {
+    add(dates.get(event.eventAction) || event.eventAction, event.eventDate);
+  }
+  add('Source', data.links?.find(link => link.rel === 'self')?.href);
+  const fields = new Map([
+    ['fn', 'Name'], ['org', 'Organization'], ['email', 'Email'],
+    ['tel', 'Phone'], ['adr', 'Address'], ['url', 'URL'], ['contact-uri', 'Contact'],
+  ]);
+
+  function details(record) {
+    for (const remark of record.remarks || []) {
+      add(remark.title || 'Remarks', remark.description?.join(' '));
+    }
+    for (const link of record.links || []) {
+      if (link.rel === 'related') add('Related Record', link.href);
+    }
+    for (const entity of record.entities || []) {
+      const roles = entity.roles?.join(', ') || 'Contact';
+      lines.push('', '[' + roles.replace(/[\r\n]/g, ' ') + ']');
+      add('Handle', entity.handle);
+      for (const id of entity.publicIds || []) add(id.type, id.identifier);
+      for (const [key, params, , value] of entity.vcardArray?.[1] || []) {
+        if (!fields.has(key)) continue;
+        const label = key === 'tel' && params?.type?.includes('fax') ? 'Fax' : fields.get(key);
+        const text = Array.isArray(value) ? value.flat().filter(Boolean).join(', ') : value;
+        add(label, text || params?.label);
+      }
+      add('WHOIS Server', entity.port43);
+      for (const event of entity.events || []) {
+        add(dates.get(event.eventAction) || event.eventAction, event.eventDate);
+      }
+      details(entity);
+    }
+  }
+  details(data);
+  return lines.join('\n');
+}
+
+// Expand the canonical IPv6 address produced by URL.hostname for prefix matching.
+function addressBits(address) {
+  if (!address.includes(':')) {
+    return address.split('.').map(n => Number(n).toString(2).padStart(8, '0')).join('');
+  }
+  const [left, right] = address.split('::').map(part => part ? part.split(':') : []);
+  const groups = right ? [...left, ...Array(8 - left.length - right.length).fill('0'), ...right] : left;
+  return groups.map(n => parseInt(n, 16).toString(2).padStart(16, '0')).join('');
+}
+
+const directories = new Map();
+
+async function registryUrl(type, name, signal) {
+  const domain = type === 'domain';
+  const key = domain ? 'dns' : name.includes(':') ? 'ipv6' : 'ipv4';
+  let directory = directories.get(key);
+  if (!directory || directory.expires < Date.now()) {
+    const response = await fetch('https://data.iana.org/rdap/' + key + '.json', { signal });
+    if (!response.ok) throw new Error('RDAP directory unavailable');
+    const { services } = await response.json();
+    directory = { services, expires: Date.now() + 86400000 };
+    directories.set(key, directory);
+  }
+
+  const target = domain ? name.split('.').pop() : addressBits(name);
+  let best = -1;
+  let base;
+  for (const [entries, urls] of directory.services) {
+    const https = urls.find(url => url.startsWith('https://'));
+    if (!https) continue;
+    if (domain) {
+      if (!entries.includes(target)) continue;
+      base = https;
+      break;
+    }
+    for (const entry of entries) {
+      const [network, length] = entry.split('/');
+      if (+length > best && target.startsWith(addressBits(network).slice(0, +length))) {
+        best = +length;
+        base = https;
+      }
+    }
+  }
+  return base && base.replace(/\/$/, '') + '/' + type + '/' + name;
+}
+
+let suffixCache;
+
+async function registeredDomain(host, signal) {
+  if (host.split('.').length === 2) return host;
+  if (!suffixCache || suffixCache.expires < Date.now()) {
+    const response = await fetch('https://publicsuffix.org/list/public_suffix_list.dat', { signal });
+    if (!response.ok) throw new Error('Suffix list unavailable');
+    // Only ICANN rules describe registry boundaries. Private hosting suffixes do not.
+    const [section, end] = (await response.text()).split('// ===END ICANN DOMAINS===');
+    if (!end) throw new Error('Incomplete suffix list');
+    const rules = new Set();
+    for (const line of section.split('\n')) {
+      const rule = line.trim();
+      if (!rule || rule.startsWith('//')) continue;
+      const prefix = rule.match(/^(!|\*\.)/)?.[0] || '';
+      const suffix = rule.slice(prefix.length);
+      rules.add(prefix + (/[^\x00-\x7f]/.test(suffix) ? new URL('https://' + suffix).hostname : suffix));
+    }
+    suffixCache = { rules, expires: Date.now() + 86400000 };
+  }
+  const labels = host.split('.');
+  const { rules } = suffixCache;
+  for (let i = 0; i < labels.length - 1; i++) {
+    const suffix = labels.slice(i).join('.');
+    if (rules.has('!' + suffix)) return suffix;
+    if (rules.has(suffix) || rules.has('*.' + labels.slice(i + 1).join('.'))) {
+      return labels.slice(Math.max(0, i - 1)).join('.');
+    }
+  }
+  return labels.slice(-2).join('.');
+}
+
+async function resolveAddresses(host, type) {
+  try {
+    const response = await fetch('https://dns.google/resolve?name=' + host + '&type=' + type,
+      { signal: AbortSignal.timeout(4000) });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data.Status === 3) return [];
+    if (data.Status !== 0) return null;
+    const code = type === 'A' ? 1 : 28;
+    return [...new Set((data.Answer || []).filter(item => item.type === code).map(item => item.data))];
+  } catch {
+    return null;
+  }
+}
+
+async function certificateHistory(host) {
+  try {
+    const endpoint = 'https://api.certspotter.com/v1/issuances?domain=' + host
+      + '&expand=issuer&expand=dns_names&match_wildcards=true';
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) return null;
+    const records = await response.json();
+    const wildcard = '*.' + host.split('.').slice(1).join('.');
+    return records.sort((a, b) => b.not_before.localeCompare(a.not_before))
+      .slice(0, 3).map(row => ({
+        names: row.dns_names.filter(name => name === host || name === wildcard),
+        issuer: row.issuer.name,
+        sha256: row.cert_sha256,
+        from: row.not_before,
+        to: row.not_after,
+      }));
+  } catch {
+    return null;
+  }
+}
+
+async function hostDetails(host) {
+  const [ipv4, ipv6, certificates] = await Promise.all([
+    resolveAddresses(host, 'A'), resolveAddresses(host, 'AAAA'), certificateHistory(host),
+  ]);
+  return { host, ipv4, ipv6, certificates };
+}
+
+function formatHosts(hosts) {
+  const addresses = list => list ? list.join(', ') || 'none' : 'lookup unavailable';
+  return hosts.map(({ host, ipv4, ipv6, certificates }) => {
+    const lines = ['[' + host + ']', 'IPv4: ' + addresses(ipv4), 'IPv6: ' + addresses(ipv6),
+      'Certificate Transparency (Cert Spotter, up to 3, not a live TLS check)'];
+    if (!certificates) lines.push('Lookup unavailable');
+    else if (!certificates.length) lines.push('No matching records');
+    for (const cert of certificates || []) {
+      lines.push('Names: ' + cert.names.join(', '), 'Issuer: ' + cert.issuer, 'SHA-256: ' + cert.sha256,
+        'Valid from: ' + cert.from, 'Valid until: ' + cert.to);
+    }
+    return lines.join('\n');
+  }).join('\n\n');
+}
+
+async function handleWhois(url, headers) {
+  const reply = (body, status = 200) => new Response(body + '\n', {
+    status,
+    headers: { ...headers, 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+  const value = url.pathname.slice('/whois/'.length).replace(/\/$/, '');
+  if (!value) return reply('Usage: /whois/example.com\n       /whois/https://example.com/page\n       /whois/example.com?format=json\n       /whois/8.8.8.8\n       /whois/2001:4860:4860::8888');
+
+  const target = parseWhoisTarget(value);
+  if (!target) return reply('Invalid domain or IP address.', 400);
+  const [type, host] = target;
+  let hosts = [];
+  const result = (data, message, status = 200) => {
+    if (url.searchParams.get('format') === 'json') {
+      const body = data || { error: message };
+      return jsonResponse(hosts.length ? { ...body, hosts } : body, status, headers);
+    }
+    return reply(hosts.length ? formatHosts(hosts) + '\n\n' + message : message, status);
+  };
+  const signal = AbortSignal.timeout(10000);
+  try {
+    const name = type === 'domain' ? await registeredDomain(host, signal) : host;
+    const details = type === 'domain' ? [...new Set([host, name])].map(hostDetails) : [];
+    const [endpoint, ...records] = await Promise.all([registryUrl(type, name, signal), ...details]);
+    hosts = records;
+    if (!endpoint) return result(null, 'No RDAP registry for ' + name, 404);
+    const response = await fetch(endpoint, {
+      headers: { Accept: 'application/rdap+json, application/json' },
+      redirect: 'follow',
+      signal,
+    });
+    if (response.status === 404) return result(null, 'No RDAP record found for ' + name, 404);
+    if (response.status === 429) return result(null, 'RDAP rate limit reached. Retry later.', 429);
+    if (!response.ok) return result(null, 'RDAP service unavailable.', 502);
+    const data = await response.json();
+    if (data.objectClassName !== (type === 'ip' ? 'ip network' : 'domain')) {
+      return result(null, 'Unexpected RDAP response.', 502);
+    }
+    return result(data, formatWhois(data, type, name));
+  } catch {
+    return signal.aborted ? result(null, 'RDAP request timed out.', 504) : result(null, 'RDAP lookup failed.', 502);
+  }
+}
+
 async function handleWeather(request, headers) {
   const url = new URL(request.url);
   const apiUrl = 'https://api.open-meteo.com/v1/forecast?' + url.searchParams.toString();
@@ -162,6 +448,11 @@ async function handleRequest(request, env) {
   }
 
   const path = url.pathname;
+
+  if (path === '/whois' || path.startsWith('/whois/')) {
+    if (method !== 'GET') return jsonResponse({ error: 'Method not allowed' }, 405, headers);
+    return handleWhois(url, headers);
+  }
 
   if (path === '/trace') {
     return handleTrace(request, headers);

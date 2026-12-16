@@ -39,7 +39,8 @@ body {
     color: var(--text-color);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.6;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     -webkit-font-smoothing: antialiased;
@@ -125,7 +126,7 @@ header {
     font-weight: 500;
     text-align: center;
     font-size: 0.95rem;
-    border: 1px solid transparent;
+    border: none;
 }
 .nav-link:hover {
     background: var(--accent-color);
@@ -172,7 +173,7 @@ header {
     left: 50%;
     transform: translateX(-50%) translateY(-8px) scale(0.95);
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
+    border: none;
     border-radius: 12px;
     padding: 6px;
     min-width: 180px;
@@ -235,7 +236,7 @@ header {
     height: 36px;
     border-radius: 50%;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     color: var(--text-color);
     cursor: pointer;
     display: flex;
@@ -314,7 +315,7 @@ header {
     height: 36px;
     border-radius: 50%;
     background: var(--accent-color);
-    border: 1px solid var(--border-color);
+    border: none;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -370,7 +371,7 @@ header {
         height: 36px;
         border-radius: 10px;
         background: var(--accent-color);
-        border: 1px solid var(--border-color);
+        border: none;
         color: var(--text-color);
         cursor: pointer;
         transition: var(--transition);
@@ -394,7 +395,7 @@ header {
         top: 4px;
         transform: translateY(-10px) scale(0.97);
         background: var(--card-bg);
-        border: 1px solid var(--border-color);
+        border: none;
         border-radius: 16px;
         box-shadow: 0 20px 40px rgba(0, 0, 0, 0.37);
         z-index: 2;
@@ -436,7 +437,7 @@ header {
         white-space: nowrap;
         color: var(--text-color);
         text-decoration: none;
-        border: 1px solid transparent;
+        border: none;
     }
     .nav-more-grid .nav-link:hover {
         background: var(--accent-hover);
@@ -464,43 +465,28 @@ header {
 }
 main {
     display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: 80px;
-    min-height: calc(100vh - 60px);
     flex: 1;
+    min-height: 0;
+    padding: 72px 12px 12px;
 }
 .donate-container {
-    max-width: 600px;
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     width: 100%;
-    margin: 0 auto;
-    padding: 40px 20px;
-    text-align: center;
+    overflow: clip;
 }
 .donate-card {
-    background: var(--card-bg);
-    border-radius: 16px;
-    padding: 32px;
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-md);
+    transform: scale(var(--donate-scale, 1));
 }
 .donate-card iframe {
+    display: block;
     border: none;
-    width: 100%;
-    padding: 4px;
-    background: #f9f9f9;
+    background: white;
     border-radius: 12px;
-    min-height: 712px;
-}
-@media (max-width: 500px) {
-    .donate-container {
-        padding: 24px 16px;
-    }
-    .donate-card {
-        padding: 16px;
-    }
 }
 footer {
+    flex-shrink: 0;
     height: 60px;
     background: var(--header-bg);
     backdrop-filter: blur(10px);
@@ -584,7 +570,6 @@ footer img:hover {
     right: 32px;
     max-width: 420px;
     background: var(--card-bg);
-    border: 1px solid var(--border-color);
     border-radius: 20px;
     padding: 28px;
     z-index: 1000;
