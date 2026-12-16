@@ -125,7 +125,7 @@ function initApp() {
                 const lang = item.dataset.lang;
                 localStorage.setItem('b1ack-lang', lang);
                 const href = document.querySelector(`.nav-lang-btn[href^="/${lang}"]`)?.getAttribute('href');
-                window.location.href = (href || '/' + lang) + window.location.hash;
+                window.location.href = (href || '/' + lang).split('#')[0] + window.location.hash;
             });
         });
     }

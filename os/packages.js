@@ -53,7 +53,45 @@
         return node;
     }
 
-    function packageRow(row, sid) {
+    async function debianDirectory(row, signal) {
+        const params = new URLSearchParams({ package: row.name, s: 'unstable', f: 'json' });
+        const response = await fetch('https://api.ftp-master.debian.org/madison?' + params, { signal });
+        if (!response.ok) throw new Error();
+        const [packages] = await response.json();
+        const info = packages?.[row.name]?.unstable?.[row.version];
+        if (!info?.source || !info.component) return null;
+
+        const source = info.source;
+        const prefix = source.startsWith('lib') ? source.slice(0, 4) : source[0];
+        return `pool/${info.component}/${prefix}/${source}/`;
+    }
+
+    function lazyDebianDirectory(details, content, row, signal) {
+        let loading = false;
+        async function onToggle() {
+            if (!details.open || loading || signal.aborted) return;
+            loading = true;
+            content.textContent = labels.loading;
+            try {
+                const path = await debianDirectory(row, signal);
+                if (path) {
+                    const link = element('a', path);
+                    link.href = 'https://deb.debian.org/debian/' + path;
+                    content.replaceChildren(link);
+                } else {
+                    content.textContent = labels.missing;
+                }
+                details.removeEventListener('toggle', onToggle);
+            } catch {
+                if (!signal.aborted) content.textContent = labels.error + ' Debian Sid';
+            } finally {
+                loading = false;
+            }
+        }
+        details.addEventListener('toggle', onToggle);
+    }
+
+    function packageRow(row, sid, signal) {
         const details = element('details', '');
         const summary = element('summary', '');
         for (const value of [row.name, row.version, row.arch, row.component]) {
@@ -62,14 +100,16 @@
         const info = element('dl', '');
         for (const [label, value] of [
             [repo.getAttribute('aria-label'), sid ? 'Debian Sid' : 'B1ackOS'],
-            [labels.directory, row.directory],
-            [labels.file, row.filename || (row.directory ? null : labels.missing)],
+            [labels.directory, sid ? labels.loading : row.directory],
+            [labels.file, sid ? null : (row.filename || (row.directory ? null : labels.missing))],
             [field.options[1].text, row.maintainer],
             [labels.description, row.description]
         ]) {
             if (!value) continue;
             const content = element('dd', value);
-            if (label === labels.directory) {
+            if (sid && label === labels.directory) {
+                lazyDebianDirectory(details, content, row, signal);
+            } else if (label === labels.directory) {
                 const link = element('a', value);
                 link.href = '../deb/' + value.replace(/\/+$/, '') + '/';
                 content.replaceChildren(link);
@@ -191,7 +231,7 @@
         // Insert late results without rebuilding expanded rows.
         function insert(batch, sid) {
             for (const row of batch) {
-                const item = packageRow(row, sid);
+                const item = packageRow(row, sid, signal);
                 item.dataset.name = row.name;
                 let low = 0;
                 let high = rows.childElementCount;
@@ -245,7 +285,61 @@
         load();
     }
 
-    function search() {
+    const filters = [field, arch, repo];
+
+    function syncLanguages() {
+        for (const link of document.querySelectorAll('.nav-lang-btn')) {
+            link.setAttribute("href", link.pathname + location.search + location.hash);
+        }
+    }
+
+    function saveSearch(clear = false) {
+        const url = new URL(location.href);
+        url.searchParams.delete('all');
+        url.hash = '';
+        if (!clear) {
+            const term = input.value.trim();
+            if (!term) url.searchParams.set('all', '');
+            const options = new URLSearchParams();
+            for (const select of filters) {
+                if (select.selectedIndex > 0) options.set(select.id, select.value);
+            }
+            url.hash = encodeURIComponent(term) + (options.size ? '?' + options : '');
+        }
+        if (url.href !== location.href) history.pushState(null, '', url);
+        syncLanguages();
+    }
+
+    function updateField() {
+        input.placeholder = field.selectedOptions[0].text;
+        input.setAttribute('aria-label', input.placeholder);
+        input.setCustomValidity('');
+    }
+
+    function restoreSearch() {
+        const [term, options] = location.hash.slice(1).split('?', 2);
+        const params = new URLSearchParams(options);
+        for (const select of filters) {
+            select.value = params.get(select.id) || '';
+            if (select.selectedIndex < 0) select.selectedIndex = 0;
+        }
+        updateField();
+        try {
+            input.value = decodeURIComponent(term);
+        } catch {
+            input.value = term;
+        }
+        syncLanguages();
+        if (input.value.trim() || new URLSearchParams(location.search).has('all')) {
+            search(false);
+        } else {
+            request?.abort();
+            results.replaceChildren();
+            lookup.classList.remove('submitted');
+        }
+    }
+
+    function search(save = true) {
         request?.abort();
         results.replaceChildren();
         const q = input.value.trim().toLowerCase();
@@ -255,6 +349,7 @@
             lookup.classList.remove('submitted');
             return;
         }
+        if (save) saveSearch();
         request = new AbortController();
         lookup.classList.add('submitted');
         const params = new URLSearchParams({ q, arch: arch.value, field: field.value });
@@ -262,17 +357,16 @@
     }
 
     input.oninput = () => input.setCustomValidity('');
-    if (new URLSearchParams(location.search).has('all')) search();
+    window.addEventListener('popstate', restoreSearch);
+    restoreSearch();
 
     form.onsubmit = event => {
         event.preventDefault();
         search();
     };
-    for (const select of [field, arch, repo]) {
+    for (const select of filters) {
         select.onchange = () => {
-            input.placeholder = field.selectedOptions[0].text;
-            input.setAttribute('aria-label', input.placeholder);
-            input.setCustomValidity('');
+            updateField();
             if (lookup.classList.contains('submitted')) search();
         };
     }
@@ -288,6 +382,7 @@
         input.value = '';
         results.replaceChildren();
         lookup.classList.remove('submitted');
+        saveSearch(true);
         input.focus();
     };
 })();
