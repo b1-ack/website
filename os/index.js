@@ -793,6 +793,11 @@ async function loadHashes() {
         if (rufusBtn && files['rufus.exe'] && files['rufus.exe'].url) {
             rufusBtn.href = files['rufus.exe'].url;
         }
+
+        const fuscusBtn = document.querySelector('.fuscus-btn');
+        if (fuscusBtn && files['fuscus.appimage'] && files['fuscus.appimage'].url) {
+            fuscusBtn.href = files['fuscus.appimage'].url;
+        }
     } catch (err) {
         console.error('Error loading hashes:', err);
     }

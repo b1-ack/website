@@ -19,7 +19,10 @@
       "url": "https://os.b1ack.net/iso/B1ackOS-2026.12.06-amd64-Cinnamon.iso"
     },
     "rufus.exe": {
-      "url": "https://github.com/pbatard/rufus/releases/download/v4.15/rufus-4.15_x86.exe"
+      "url": "https://github.com/pbatard/rufus/releases/download/v4.16/rufus-4.16_x86.exe"
+    },
+    "fuscus.appimage": {
+      "url": "https://github.com/b1acknet/fuscus/releases/download/pre/Fuscus-i386.AppImage"
     }
   }
 }

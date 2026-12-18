@@ -221,16 +221,27 @@ a.tab-btn {
     background-color: var(--accent-hover);
 }
 
-.rufus-btn {
-    background-color: var(--secondary-color);
-    color: var(--btn-text-color);
+.usb-tools {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
     margin-top: 1.5rem;
-    padding: 0.6rem 1.2rem;
-    font-size: 0.8rem;
-    width: 180px;
+    flex-wrap: wrap;
 }
 
-.rufus-btn:hover {
+.download-btn.rufus-btn,
+.download-btn.fuscus-btn {
+    background-color: var(--secondary-color);
+    color: var(--btn-text-color);
+    margin-bottom: 0;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.8rem;
+    width: 133px;
+    min-width: 0;
+}
+
+.download-btn.rufus-btn:hover,
+.download-btn.fuscus-btn:hover {
     background-color: var(--accent-hover);
 }
 
